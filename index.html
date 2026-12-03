@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>הטיול המשפחתי - v2.1.2</title>
+<title>הטיול המשפחתי - v2.1.3</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -147,6 +147,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .booking-bar{background:linear-gradient(180deg,#FFFFFF 0%,#F3F6FA 100%);border:1px solid var(--silver);border-radius:18px;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:var(--shadow-card)}
 .rec-card{background:#FFFFFF;border:1px solid var(--silver);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-card)}
 .safety-bar{display:flex;gap:9px;align-items:stretch}
+.equal-pair{display:flex;gap:8px;align-items:stretch}
+.equal-pair>*{flex:1 1 0;min-width:0;min-height:46px;padding:0 12px;white-space:nowrap}
 .safe-ok-btn{flex:1.25;min-height:50px;padding:0 14px;border-radius:16px;border:1px solid rgba(15,81,50,0.28);background:linear-gradient(180deg,#F7FCF9 0%,#E6F4EC 100%);color:var(--ok);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 6px 16px -6px rgba(15,81,50,0.22),inset 0 1px 0 #FFFFFF;transition:transform .14s ease}
 .safe-ok-btn:active{transform:scale(0.98)}
 .sos-quick-btn{flex:1;min-height:50px;padding:0 14px;border-radius:16px;border:1px solid rgba(255,255,255,0.28);background:linear-gradient(180deg,#D93025 0%,#A51D15 100%);color:#FFFFFF;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 8px 20px -6px rgba(179,38,30,0.42);transition:transform .14s ease}
@@ -225,7 +227,7 @@ const CATS = [
   ['pharmacies', 'בתי מרקחת'],
   ['parking', 'חניונים']
 ];
-const APP_VERSION = 'v2.1.2';
+const APP_VERSION = 'v2.1.3';
 const ROUND = 10;
 const QUESTION_SEC = 35;
 const LOCAL_USER_KEY = 'family_trip_uid_v1';
@@ -3345,9 +3347,9 @@ function renderHome() {
       </div>
     </div>
 
-    <div class="row">
-      <button type="button" class="btn2" style="flex:1" data-tab="tickets">${svg('ticket', 18)} כרטיסים (${S.tickets.length})</button>
-      <button type="button" class="btn2" style="flex:1" data-tab="trivia">טריוויה משפחתית</button>
+    <div class="equal-pair">
+      <button type="button" class="btn2" data-tab="tickets">${svg('ticket', 18)} כרטיסים (${S.tickets.length})</button>
+      <button type="button" class="btn2" data-tab="trivia">טריוויה משפחתית</button>
     </div>
 
     <div class="small" style="text-align:center">
@@ -3454,9 +3456,9 @@ function renderDay(dayId) {
       <a class="mini p" href="${bookingHotelUrl(S.trip?.dest || '', '', d.date || S.trip?.start, S.trip?.end)}" target="_blank" rel="noopener noreferrer">Booking.com</a>
     </div>`}
 
-    <div class="row">
-      <button type="button" class="btn2" style="flex:1;border-color:var(--silver-strong)" id="open-smart-recs" data-day="${esc(d.id)}">${svg('bolt', 18)} המלצות חכמות לאזור</button>
-      <button type="button" class="btn" style="flex:1" id="add-stop-btn">${svg('plus', 18)} הוסף תחנה</button>
+    <div class="equal-pair">
+      <button type="button" class="btn2" style="border-color:var(--silver-strong)" id="open-smart-recs" data-day="${esc(d.id)}">${svg('bolt', 18)} המלצות חכמות</button>
+      <button type="button" class="btn" id="add-stop-btn">${svg('plus', 18)} הוסף תחנה</button>
     </div>
 
     <div class="chips" role="tablist">
@@ -4018,9 +4020,9 @@ function renderTickets() {
         <h1 class="h1">כרטיסים והזמנות</h1>
         <div class="small">${S.tickets.length} פריטים שמורים</div>
       </div>
-      <div class="row" style="gap:8px">
-        <button type="button" class="btn2" id="scan-ticket-quick-btn" style="min-height:44px;padding:0 12px;border-color:var(--acc);color:var(--acc)">${svg('cam', 18)} סרוק AI</button>
-        <button type="button" class="btn" id="add-ticket-btn" style="min-height:44px;padding:0 14px">${svg('plus', 18)} הוסף</button>
+      <div class="equal-pair">
+        <button type="button" class="btn2" id="scan-ticket-quick-btn" style="border-color:var(--acc);color:var(--acc)">${svg('cam', 18)} סרוק AI</button>
+        <button type="button" class="btn" id="add-ticket-btn">${svg('plus', 18)} הוסף</button>
       </div>
     </div>
 
@@ -4565,9 +4567,9 @@ function renderMore() {
     <div class="card stack-s">
       <div class="h2">גיבוי ושחזור נתונים</div>
       <div class="small">שמור עותק מלא של המסלול, הכרטיסים, המשתתפים והניקוד לטלפון, או טען קובץ גיבוי שמור.</div>
-      <div class="row">
-        <button type="button" class="btn2" style="flex:1" id="backup-download">הורד גיבוי לטלפון</button>
-        <button type="button" class="btn2" style="flex:1" id="backup-restore-btn">שחזר גיבוי מהטלפון</button>
+      <div class="equal-pair">
+        <button type="button" class="btn2" id="backup-download">הורד גיבוי</button>
+        <button type="button" class="btn2" id="backup-restore-btn">שחזר גיבוי</button>
       </div>
       <input type="file" id="backup-file-input" accept=".json,application/json" style="display:none">
     </div>
