@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>הטיול המשפחתי - v2.0.1</title>
+<title>הטיול המשפחתי - v2.1.0</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -146,6 +146,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .day-tab.on .small{color:rgba(255,255,255,0.78)}
 .booking-bar{background:linear-gradient(180deg,#FFFFFF 0%,#F3F6FA 100%);border:1px solid var(--silver);border-radius:18px;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:var(--shadow-card)}
 .rec-card{background:#FFFFFF;border:1px solid var(--silver);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-card)}
+.safety-bar{display:flex;gap:9px;align-items:stretch}
+.safe-ok-btn{flex:1.25;min-height:50px;padding:0 14px;border-radius:16px;border:1px solid rgba(15,81,50,0.28);background:linear-gradient(180deg,#F7FCF9 0%,#E6F4EC 100%);color:var(--ok);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 6px 16px -6px rgba(15,81,50,0.22),inset 0 1px 0 #FFFFFF;transition:transform .14s ease}
+.safe-ok-btn:active{transform:scale(0.98)}
+.sos-quick-btn{flex:1;min-height:50px;padding:0 14px;border-radius:16px;border:1px solid rgba(255,255,255,0.28);background:linear-gradient(180deg,#D93025 0%,#A51D15 100%);color:#FFFFFF;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 8px 20px -6px rgba(179,38,30,0.42);transition:transform .14s ease}
+.sos-quick-btn:active{transform:scale(0.98)}
+.sos-quick-btn.active{animation:sosPulse 1.3s infinite}
+.sos-banner{animation:sosPulse 1.5s infinite}
+.batt-low{display:inline-flex;align-items:center;gap:4px;background:var(--badsoft);color:var(--bad);border:1px solid rgba(179,38,30,0.25);padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700}
+@keyframes sosPulse{0%,100%{box-shadow:0 10px 26px -6px rgba(179,38,30,0.42)}50%{box-shadow:0 0 0 6px rgba(179,38,30,0.24),0 10px 26px -6px rgba(179,38,30,0.5)}}
 @media (prefers-reduced-motion:no-preference){.toast{animation:up .2s ease-out}@keyframes up{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}}
 </style>
 </head>
@@ -196,7 +205,9 @@ const IC = {
   scan: '<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><line x1="5" y1="12" x2="19" y2="12"/>',
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/>',
   vol: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/>',
-  bolt: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'
+  bolt: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+  phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>'
 };
 const svg = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 
@@ -214,7 +225,7 @@ const CATS = [
   ['pharmacies', 'בתי מרקחת'],
   ['parking', 'חניונים']
 ];
-const APP_VERSION = 'v2.0.1';
+const APP_VERSION = 'v2.1.0';
 const ROUND = 10;
 const QUESTION_SEC = 35;
 const LOCAL_USER_KEY = 'family_trip_uid_v1';
@@ -235,6 +246,8 @@ function saveOfflineCache() {
       locs: S.locs || {},
       scores: S.scores || {},
       checkins: S.checkins || {},
+      emergencyCard: S.emergencyCard || null,
+      safeZone: S.safeZone || null,
       tvGame: S.tvGame || null
     };
     localStorage.setItem(OFFLINE_CACHE_KEY, JSON.stringify(snap));
@@ -1858,6 +1871,10 @@ const S = {
   locs: _cached?.locs || {},
   scores: _cached?.scores || {},
   checkins: _cached?.checkins || {},
+  emergencyCard: _cached?.emergencyCard || null,
+  safeZone: _cached?.safeZone || null,
+  batteryPct: null,
+  batteryLowSent: false,
   prog: null,
   tvGame: _cached?.tvGame || null,
   geo: '',
@@ -1867,7 +1884,7 @@ const S = {
   sosAsk: false,
   sosBusy: false,
   gopen: {},
-  ob: { step: 0, name: '', color: 0, loc: '' },
+  ob: { step: 0, name: '', color: 0, loc: '', photo: '' },
   resetScroll: false
 };
 if (_cached?.savedAt) lastCloudSyncAt = _cached.savedAt;
@@ -1894,6 +1911,9 @@ onValue(ROOM_REF, snap => {
   S.checkins = d.checkins || {};
   S.tvGame = d.triviaGame || null;
   S.sos = d.sos || {};
+  S.emergencyCard = d.emergencyCard || null;
+  S.safeZone = d.safeZone || null;
+  handleIncomingSosAlerts(S.sos);
 
   if (!S.members[S.uid]) {
     const savedName = localStorage.getItem(LOCAL_NAME_KEY);
@@ -1953,7 +1973,14 @@ const toast = m => {
   toastTimer = setTimeout(() => { b.innerHTML = ''; }, 3200);
 };
 
-const av = (m, s) => `<div class="av${s ? ' s' : ''}" style="background:${COLORS[m?.color || 0]}" aria-hidden="true">${esc((m?.name || '?').trim().slice(0, 1))}</div>`;
+const av = (m, s) => {
+  const init = esc((m?.name || '?').trim().slice(0, 1));
+  const bg = COLORS[m?.color || 0];
+  if (m && m.photo) {
+    return `<div class="av${s ? ' s' : ''}" style="background:${bg};padding:0;overflow:hidden" aria-hidden="true"><img src="${m.photo}" alt="${esc(m.name || 'פרופיל')}" style="width:100%;height:100%;object-fit:cover;display:block"></div>`;
+  }
+  return `<div class="av${s ? ' s' : ''}" style="background:${bg}" aria-hidden="true">${init}</div>`;
+};
 const sortedDays = () => [...S.days].sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.num || 0) - (b.num || 0));
 const sortedStops = d => S.stops.filter(x => x.dayId === d).sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99') || (a.order || 0) - (b.order || 0));
 
@@ -2717,6 +2744,241 @@ function renderSmartRecSheet() {
   `);
 }
 
+
+let lastAlertedSosKeys = new Set();
+
+function playEmergencyChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const tones = [880, 1174, 880, 1174];
+    tones.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.22);
+      gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + idx * 0.22 + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.22 + 0.2);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.22);
+      osc.stop(ctx.currentTime + idx * 0.22 + 0.21);
+    });
+  } catch (_) {}
+}
+
+function handleIncomingSosAlerts(sosObj) {
+  const activeEntries = Object.entries(sosObj || {}).filter(([, v]) => v && v.active);
+  const currentKeys = new Set(activeEntries.map(([k, v]) => `${k}_${v.at || 0}`));
+
+  for (const [k, v] of activeEntries) {
+    const key = `${k}_${v.at || 0}`;
+    if (!lastAlertedSosKeys.has(key) && k !== S.uid) {
+      playEmergencyChime();
+      if (navigator.vibrate) {
+        try { navigator.vibrate([300, 150, 300, 150, 500]); } catch (_) {}
+      }
+      const mName = S.members[k]?.name || v.name || 'בן משפחה';
+      speakHebrew(`שים לב! התקבלה התראת מצוקה דחופה מ${mName}`);
+      // Automatically focus map on the person in distress if they have coordinates
+      const loc = S.locs[k];
+      if (loc && typeof loc.lat === 'number' && typeof loc.lng === 'number') {
+        S.tab = 'map';
+        S.mapMode = 'fam';
+        S.selectedMember = k;
+      }
+    }
+  }
+  lastAlertedSosKeys = currentKeys;
+}
+
+function activateSosEmergency(customNote = '') {
+  const meName = S.members[S.uid]?.name || '';
+  const sosObj = {
+    active: true,
+    at: Date.now(),
+    name: meName,
+    note: String(customNote || '').trim(),
+    battery: typeof S.batteryPct === 'number' ? S.batteryPct : null
+  };
+  S.sos[S.uid] = sosObj;
+  S.sosAsk = false;
+
+  // Force immediate High-Accuracy GPS reading and continuous fast tracking
+  if (watchId) {
+    try { navigator.geolocation.clearWatch(watchId); } catch (_) {}
+    watchId = null;
+  }
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(p => {
+      lastPush = 0;
+      pushLoc(p);
+    }, () => {}, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+    watchId = navigator.geolocation.watchPosition(p => {
+      pushLoc(p);
+    }, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 });
+  }
+
+  syncRoom({ [`sos/${S.uid}`]: sosObj });
+  draw();
+  toast('אות מצוקה (SOS) נשלח מיד עם מיקום GPS מדויק!');
+}
+
+function showSosConfirmSheet() {
+  const adminEntry = Object.entries(S.members || {}).find(([, m]) => isEricName(m?.name));
+  const adminName = adminEntry ? adminEntry[1].name : 'אבא / מנהל הקבוצה';
+  const adminPhone = (S.emergencyCard?.parentPhone || '').trim();
+  const meLoc = S.locs[S.uid];
+  const hasLoc = meLoc && typeof meLoc.lat === 'number' && typeof meLoc.lng === 'number';
+  const mapsLink = hasLoc ? `https://maps.google.com/?q=${meLoc.lat.toFixed(6)},${meLoc.lng.toFixed(6)}` : '';
+  const waText = encodeURIComponent(`🚨 מצוקה! אני צריכה עזרה עכשיו.${mapsLink ? '
+המיקום המדויק שלי: ' + mapsLink : ''}`);
+
+  openSheet(`
+    <div class="between"><h2 style="color:var(--bad)">שליחת אות מצוקה (SOS)</h2><button type="button" class="lnk" id="sh-close">${svg('x')}</button></div>
+    <div class="warn">לחיצה על הכפתור האדום תשלח מיד התראת חירום קולית וויזואלית אל <strong>${esc(adminName)}</strong> ולכל המשפחה, ותשדר את מיקום ה-GPS המדויק שלך בזמן אמת.</div>
+    <label class="fld">הודעה קצרה (אופציונלי — אפשר ללחוץ ישר בלי לכתוב)
+      <input id="f-sos-note" placeholder="לדוגמה: הלכתי לאיבוד / צריכה עזרה דחוף">
+    </label>
+    <button type="button" class="btn" style="background:linear-gradient(180deg,#D93025 0%,#A51D15 100%);min-height:56px;font-size:18px" id="sos-confirm">🚨 שלח אות מצוקה עכשיו</button>
+    <div class="row">
+      ${adminPhone ? `<a class="btn2" style="flex:1" href="tel:${esc(adminPhone)}">${svg('phone', 18)} חייג אל ${esc(adminName)}</a>` : ''}
+      <a class="btn2" style="flex:1" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener noreferrer">שלח מיקום ב-WhatsApp</a>
+    </div>
+  `);
+}
+
+function sendSafeArrivalCheckin() {
+  startLocWatch(true);
+  const nowStr = pad(new Date().getHours()) + ':' + pad(new Date().getMinutes());
+  const st = `הגעתי בשלום ✓ (${nowStr})`;
+  const nextVal = { status: st, at: Date.now(), safe: true };
+  S.checkins[S.uid] = nextVal;
+  syncRoom({ [`checkins/${S.uid}`]: nextVal });
+  draw();
+  toast('עדכון "הגעתי בשלום" נשלח עם המיקום שלך!');
+}
+
+function initBatterySafetyMonitor() {
+  if (typeof navigator === 'undefined' || !navigator.getBattery) return;
+  navigator.getBattery().then(batt => {
+    const checkBatt = () => {
+      const pct = Math.round((batt.level || 0) * 100);
+      S.batteryPct = pct;
+      if (S.members[S.uid] && S.locs[S.uid]) {
+        const curLoc = { ...S.locs[S.uid], batt: pct, charging: Boolean(batt.charging) };
+        S.locs[S.uid] = curLoc;
+        syncRoom({ [`locs/${S.uid}/batt`]: pct, [`locs/${S.uid}/charging`]: Boolean(batt.charging) });
+      }
+      if (pct <= 15 && !batt.charging && !S.batteryLowSent && S.members[S.uid]) {
+        S.batteryLowSent = true;
+        startLocWatch(true);
+        const st = `סוללה חלשה (${pct}%) — מיקום נשמר`;
+        const val = { status: st, at: Date.now(), lowBatt: true };
+        S.checkins[S.uid] = val;
+        syncRoom({ [`checkins/${S.uid}`]: val });
+      } else if (pct > 20) {
+        S.batteryLowSent = false;
+      }
+    };
+    checkBatt();
+    batt.addEventListener('levelchange', checkBatt);
+    batt.addEventListener('chargingchange', checkBatt);
+  }).catch(() => {});
+}
+initBatterySafetyMonitor();
+
+function getSafeZoneAlertMembers() {
+  const sz = S.safeZone;
+  if (!sz || !sz.active || typeof sz.lat !== 'number' || typeof sz.lng !== 'number') return [];
+  const radiusKm = (Number(sz.radiusM) || 500) / 1000;
+  const out = [];
+  for (const [id, m] of Object.entries(S.members || {})) {
+    const l = S.locs[id];
+    if (l && l.on && typeof l.lat === 'number' && typeof l.lng === 'number') {
+      const distKm = calcDistKm(sz.lat, sz.lng, l.lat, l.lng);
+      if (distKm > radiusKm) {
+        out.push({ id, name: m.name || 'בן משפחה', distM: Math.round(distKm * 1000) });
+      }
+    }
+  }
+  return out;
+}
+
+function showEmergencyCardSheet() {
+  const ec = S.emergencyCard || {};
+  const admin = isGroupAdmin();
+  const hotelName = S.trip?.hotel || '';
+  const hotelPlace = S.trip?.hotelPlace || '';
+  openSheet(`
+    <div class="between"><h2>כרטיס בטיחות וחירום</h2><button type="button" class="lnk" id="sh-close">${svg('x')}</button></div>
+    <div class="note">כרטיס זה נשמר גם במצב לא מקוון (ללא אינטרנט) כדי שתמיד תוכלו להציג כתובת מלון, מספרי חירום וטלפון של ההורים.</div>
+    ${(ec.parentPhone || hotelName) ? `<div class="card stack-s" style="background:linear-gradient(180deg,#FFFFFF 0%,#F3F6FB 100%)">
+      ${ec.parentPhone ? `<div class="between">
+        <div>
+          <div class="small">טלפון חירום של אבא / מנהל הקבוצה</div>
+          <div class="h2">${esc(ec.parentPhone)}</div>
+        </div>
+        <a class="mini p" href="tel:${esc(ec.parentPhone)}">${svg('phone', 16)} חייג</a>
+      </div>` : ''}
+      ${hotelName ? `<div style="border-top:1px solid var(--line);padding-top:8px">
+        <div class="small">כתובת לינה להצגה לנהג מונית / שוטר</div>
+        <div style="font-weight:700;font-size:16px">${esc(hotelName)}</div>
+        ${hotelPlace ? `<div class="small">${esc(hotelPlace)}</div>` : ''}
+      </div>` : ''}
+      ${ec.localEmergency ? `<div style="border-top:1px solid var(--line);padding-top:8px" class="between">
+        <div>
+          <div class="small">מוקד חירום מקומי (משטרה / אמבולנס)</div>
+          <div class="h2">${esc(ec.localEmergency)}</div>
+        </div>
+        <a class="mini o" href="tel:${esc(ec.localEmergency)}">חייג</a>
+      </div>` : ''}
+      ${ec.medicalNotes ? `<div style="border-top:1px solid var(--line);padding-top:8px">
+        <div class="small">מידע רפואי / אלרגיות / דגשים</div>
+        <div style="font-size:14.5px;font-weight:600">${esc(ec.medicalNotes)}</div>
+      </div>` : ''}
+    </div>` : ''}
+    ${admin ? `<div class="stack-s">
+      <div class="h2" style="font-size:16px">עדכון פרטי כרטיס הבטיחות (מנהל)</div>
+      <label class="fld">טלפון חירום ראשי (אבא / מנהל)<input type="tel" id="f-ec-phone" value="${esc(ec.parentPhone || '')}" placeholder="050-0000000 או +972..."></label>
+      <label class="fld">מספר חירום מקומי ביעד<input id="f-ec-local" value="${esc(ec.localEmergency || '112 (אירופה) / 100 (ישראל)')}" placeholder="112"></label>
+      <label class="fld">מידע רפואי / אלרגיות / הערות חירום<input id="f-ec-med" value="${esc(ec.medicalNotes || '')}" placeholder="רגישויות, סוג דם, ביטוח נסיעות"></label>
+      <button type="button" class="btn" id="save-emergency-card">שמור כרטיס בטיחות לכל המשפחה</button>
+    </div>` : ''}
+  `);
+}
+
+function showSafeZoneSheet() {
+  if (!isGroupAdmin()) {
+    toast('רק מנהל הקבוצה יכול להגדיר אזור ביטחון');
+    return;
+  }
+  const sz = S.safeZone || { active: false, label: S.trip?.hotel || 'המלון שלנו', radiusM: 500 };
+  openSheet(`
+    <div class="between"><h2>אזור ביטחון (Safe Zone)</h2><button type="button" class="lnk" id="sh-close">${svg('x')}</button></div>
+    <div class="small">הגדר רדיוס ביטחון סביב המלון, הקניון או המיקום הנוכחי שלך — אם מישהי יוצאת מהטווח, תקבל התראה מיידית על המסך.</div>
+    <label class="fld">שם נקודת הביטחון<input id="f-sz-label" value="${esc(sz.label || S.trip?.hotel || 'נקודת מפגש')}" placeholder="לדוגמה: המלון / פארק גארדלנד"></label>
+    <label class="fld">רדיוס מותר במטרים
+      <select id="f-sz-radius">
+        <option value="200" ${Number(sz.radiusM) === 200 ? 'selected' : ''}>200 מטר (קניון / רחוב קרוב)</option>
+        <option value="500" ${Number(sz.radiusM || 500) === 500 ? 'selected' : ''}>500 מטר (סביבת המלון)</option>
+        <option value="1000" ${Number(sz.radiusM) === 1000 ? 'selected' : ''}>1 ק״מ (אזור טיול)</option>
+        <option value="3000" ${Number(sz.radiusM) === 3000 ? 'selected' : ''}>3 ק״מ (עיר / פארק גדול)</option>
+      </select>
+    </label>
+    <label class="fld">מרכז אזור הביטחון
+      <select id="f-sz-center">
+        <option value="me">המיקום הנוכחי שלי עכשיו</option>
+        ${typeof S.trip?.hotelLat === 'number' ? `<option value="hotel">המלון של הטיול (${esc(S.trip.hotel || 'מלון')})</option>` : ''}
+      </select>
+    </label>
+    <button type="button" class="btn" id="save-safe-zone">הפעל אזור ביטחון</button>
+    ${sz.active ? `<button type="button" class="btn2 danger" id="disable-safe-zone">כבה אזור ביטחון</button>` : ''}
+  `);
+}
+
 const CHECKIN_PRESETS = ['ברכב', 'בגלידה', 'אוכלים', 'במלון', 'בתור', 'מטיילים'];
 
 function nextStop() {
@@ -2758,7 +3020,8 @@ function pushLoc(pos) {
     lng: pos.coords.longitude,
     acc: Math.round(pos.coords.accuracy || 0),
     at: now,
-    on: true
+    on: true,
+    ...(typeof S.batteryPct === 'number' ? { batt: S.batteryPct } : {})
   };
   S.locs[S.uid] = locData;
   S.geo = '';
@@ -2858,6 +3121,14 @@ function renderOnboarding() {
         <label class="fld">מה השם שלך?
           <input id="ob-name" value="${esc(o.name)}" placeholder="לדוגמה: אריק, סיגל, ליאן..." autocomplete="given-name">
         </label>
+        <div class="fld">תמונת פרופיל מהטלפון (אופציונלי)
+          <div class="row" style="margin-top:4px">
+            ${o.photo ? `<img src="${o.photo}" alt="תמונת פרופיל" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--ink);box-shadow:0 4px 10px rgba(0,0,0,.12)">` : `<div class="av" style="width:52px;height:52px;background:${COLORS[o.color || 0]}">${esc((o.name || '?').trim().slice(0, 1))}</div>`}
+            <button type="button" class="mini o" id="ob-pick-photo">${svg('cam', 16)} ${o.photo ? 'החלף תמונה' : 'בחר תמונה'}</button>
+            ${o.photo ? `<button type="button" class="lnk" id="ob-clear-photo" style="color:var(--bad)">הסר</button>` : ''}
+          </div>
+          <input type="file" id="ob-photo-input" accept="image/*" style="display:none">
+        </div>
         <div class="fld">בחר צבע לזיהוי
           <div class="row" style="margin-top:4px">${COLORS.map((c, i) => `<button type="button" data-ob-col="${i}" aria-label="${COLOR_NAMES[i]}" style="width:48px;height:48px;border-radius:50%;background:${c};border:${o.color === i ? '3px solid var(--acc)' : '1.5px solid var(--field)'}"></button>`).join('')}</div>
         </div>
@@ -2894,25 +3165,53 @@ function renderOnboarding() {
 
 function renderSosBanner() {
   const entries = Object.entries(S.sos || {}).filter(([, v]) => v && v.active);
-  if (!entries.length) return '';
-  return entries.map(([k, v]) => {
-    const m = S.members[k] || { name: v.name || 'בן משפחה' };
-    const l = S.locs[k];
-    const has = l && typeof l.lat === 'number' && typeof l.lng === 'number';
-    return `<div class="sos-banner" role="alert">
+  const szAlerts = getSafeZoneAlertMembers();
+  let bannerHtml = '';
+
+  if (entries.length) {
+    bannerHtml += entries.map(([k, v]) => {
+      const m = S.members[k] || { name: v.name || 'בן משפחה' };
+      const l = S.locs[k];
+      const has = l && typeof l.lat === 'number' && typeof l.lng === 'number';
+      const dist = has && k !== S.uid ? fmtDistFromMe(l) : '';
+      const battVal = typeof l?.batt === 'number' ? l.batt : v.battery;
+      const parentPhone = (S.emergencyCard?.parentPhone || '').trim();
+      return `<div class="sos-banner" role="alert">
+        <div class="between">
+          <div class="row" style="min-width:0;flex:1">
+            ${av(m)}
+            <div style="min-width:0;flex:1">
+              <div style="font-weight:700;font-size:18px">🚨 אות מצוקה מ-${esc(m.name)}!</div>
+              <div style="font-size:13.5px;opacity:.95">${has ? ago(l.at) : 'מאתר מיקום GPS...'}${dist ? ' • ' + esc(dist) : ''}${typeof battVal === 'number' ? ' • סוללה ' + battVal + '%' : ''}</div>
+              ${v.note ? `<div style="font-size:14px;font-weight:600;margin-top:3px;background:rgba(0,0,0,0.18);padding:4px 8px;border-radius:8px">${esc(v.note)}</div>` : ''}
+            </div>
+          </div>
+          <button type="button" class="mini o" style="background:#FFFFFF;color:var(--bad);border:0;flex:none" data-sos-clear="${esc(k)}">סגור</button>
+        </div>
+        ${has ? `<div class="row" style="flex-wrap:wrap">
+          <a class="mini o" style="flex:1;background:#FFFFFF;color:#0A0C10;border:0;font-weight:700" href="https://waze.com/ul?ll=${l.lat},${l.lng}&navigate=yes" target="_blank" rel="noopener noreferrer">${svg('nav', 15)} Waze</a>
+          <a class="mini o" style="flex:1;background:#FFFFFF;color:#0A0C10;border:0;font-weight:700" href="https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}" target="_blank" rel="noopener noreferrer">Google</a>
+          <a class="mini o" style="background:#FFFFFF;color:#0A0C10;border:0;font-weight:700" href="https://maps.apple.com/?daddr=${l.lat},${l.lng}" target="_blank" rel="noopener noreferrer">Apple</a>
+          <button type="button" class="mini o" style="background:rgba(255,255,255,0.2);color:#FFFFFF;border:1px solid rgba(255,255,255,0.5)" data-sos-focus-map="${esc(k)}">מפה חיה</button>
+        </div>` : ''}
+        ${parentPhone && k === S.uid ? `<a class="mini o" style="background:#FFFFFF;color:var(--bad);border:0;font-weight:700" href="tel:${esc(parentPhone)}">${svg('phone', 16)} חיוג מיידי לאבא / מנהל</a>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  if (szAlerts.length && isGroupAdmin()) {
+    bannerHtml += `<div class="warn" style="margin-bottom:14px;border-right:4px solid var(--bad)" role="status">
       <div class="between">
         <div>
-          <div style="font-weight:700;font-size:18px">התראת SOS מ-${esc(m.name)}</div>
-          <div style="font-size:14px;opacity:.92">${has ? ago(l.at) : 'אין מיקום חי זמין כרגע'}</div>
+          <div style="font-weight:700;color:var(--bad)">התראת אזור ביטחון (${esc(S.safeZone?.label || 'טווח מוגדר')})</div>
+          <div class="small">${szAlerts.map(x => `${esc(x.name)} במרחק ${x.distM} מ׳`).join(' • ')}</div>
         </div>
-        <button type="button" class="mini o" style="background:#FFFFFF;color:var(--bad);border:0" data-sos-clear="${esc(k)}">סגור התראה</button>
+        <button type="button" class="mini o" data-tab="map">למפה</button>
       </div>
-      ${has ? `<div class="row">
-        <a class="mini o" style="flex:1;background:#FFFFFF;color:#111111;border:0" href="https://waze.com/ul?ll=${l.lat},${l.lng}&navigate=yes" target="_blank" rel="noopener noreferrer">Waze למיקום</a>
-        <a class="mini o" style="flex:1;background:#FFFFFF;color:#111111;border:0" href="https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}" target="_blank" rel="noopener noreferrer">Google Maps</a>
-      </div>` : ''}
     </div>`;
-  }).join('');
+  }
+
+  return bannerHtml;
 }
 
 function renderHome() {
@@ -2931,6 +3230,11 @@ function renderHome() {
         </div>
         ${av(S.members[S.uid])}
       </div>
+      <div class="safety-bar" aria-label="פעולות בטיחות מהירות">
+        <button type="button" class="safe-ok-btn" id="safe-arrival-btn">${svg('shield', 19)} הגעתי בשלום</button>
+        <button type="button" class="sos-quick-btn ${S.sos[S.uid]?.active ? 'active' : ''}" id="open-sos-sheet">${svg('bolt', 18)} מצוקה SOS</button>
+      </div>
+
       <div class="card stack">
         <div class="h2">עדיין לא הוגדר טיול פעיל</div>
         <div class="sub">${admin ? 'הגדר שם טיול, יעד, תאריכים ומלון מרכזי — והאפליקציה תבנה אוטומטית לשוניות לכל הימים עם ניווט והמלצות לכל המשפחה.' : 'ממתין שמנהל הקבוצה (אריק) יגדיר את פרטי הטיול והמסלול היומי.'}</div>
@@ -2948,6 +3252,11 @@ function renderHome() {
         <h1 class="h1">${esc(t.title)}</h1>
       </div>
       ${admin ? `<button type="button" class="mini o" id="open-trip-sheet">הגדרות טיול</button>` : ''}
+    </div>
+
+    <div class="safety-bar" aria-label="פעולות בטיחות מהירות">
+      <button type="button" class="safe-ok-btn" id="safe-arrival-btn">${svg('shield', 19)} הגעתי בשלום</button>
+      <button type="button" class="sos-quick-btn ${S.sos[S.uid]?.active ? 'active' : ''}" id="open-sos-sheet">${svg('bolt', 18)} מצוקה SOS</button>
     </div>
 
     ${nx ? `<section class="hero" aria-label="התחנה הבאה">
@@ -3395,6 +3704,7 @@ function renderMap() {
                   <div class="small">
                     ${isLive ? `פעיל • ${ago(l.at)}` : has ? `מיקום אחרון • ${ago(l.at)}` : 'טרם שיתף מיקום'}
                     ${dist ? ` • <strong>${esc(dist)}</strong>` : ''}
+                    ${typeof l?.batt === 'number' ? (l.batt <= 15 ? ` <span class="batt-low">סוללה ${l.batt}%</span>` : ` • סוללה ${l.batt}%`) : ''}
                   </div>
                 </div>
               </div>
@@ -4216,6 +4526,20 @@ function renderMore() {
     </div>
 
     <div class="stack-s">
+      <button type="button" class="tab-link" id="open-emergency-card">
+        <div>
+          <div style="font-weight:700">כרטיס בטיחות וחירום (זמין גם אופליין)</div>
+          <div class="small">טלפון חירום, כתובת מלון להצגה, מוקד מקומי ומידע רפואי</div>
+        </div>
+        ${svg('chev', 18)}
+      </button>
+      ${admin ? `<button type="button" class="tab-link" id="open-safe-zone">
+        <div>
+          <div style="font-weight:700">אזור ביטחון (Safe Zone) ${S.safeZone?.active ? '• פעיל' : ''}</div>
+          <div class="small">התראה אוטומטית אם מישהי מתרחקת מטווח המלון או הקניון</div>
+        </div>
+        ${svg('chev', 18)}
+      </button>` : ''}
       <button type="button" class="tab-link" id="open-siri-setup">
         <div>
           <div style="font-weight:700">חיבור ל-Siri ואוטומציות אייפון</div>
@@ -4425,16 +4749,51 @@ function showTicketSheet(ticketId, opts = {}) {
   `);
 }
 
+let draftProfilePhoto = '';
+
 function showProfileSheet() {
-  const me = S.members[S.uid] || { name: '', color: 0 };
+  const me = S.members[S.uid] || { name: '', color: 0, photo: '' };
+  draftProfilePhoto = me.photo || '';
   openSheet(`
     <div class="between"><h2>עריכת פרופיל</h2><button type="button" class="lnk" id="sh-close">${svg('x')}</button></div>
+    <div class="card stack-s" style="background:linear-gradient(180deg,#FFFFFF 0%,#F4F6FA 100%)">
+      <div class="between">
+        <div class="row">
+          <div id="prof-photo-preview">
+            ${draftProfilePhoto
+              ? `<img src="${draftProfilePhoto}" alt="תמונת פרופיל" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.14)">`
+              : `<div class="av" style="width:56px;height:56px;font-size:20px;background:${COLORS[me.color || 0]}">${esc((me.name || '?').trim().slice(0, 1))}</div>`}
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:15.5px">תמונת פרופיל מהטלפון</div>
+            <div class="small">מוצגת במפה, בראש המסך ובטריוויה לכל המשפחה</div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" class="mini p" style="flex:1" id="prof-pick-photo">${svg('cam', 16)} בחר / צלם תמונה</button>
+        ${draftProfilePhoto ? `<button type="button" class="mini o" id="prof-clear-photo" style="color:var(--bad);border-color:rgba(179,38,30,0.34)">הסר תמונה</button>` : ''}
+      </div>
+      <input type="file" id="prof-photo-input" accept="image/*" style="display:none">
+    </div>
     <label class="fld">שם תצוגה<input id="f-p-name" value="${esc(me.name)}"></label>
-    <div class="fld">צבע
+    <div class="fld">צבע רקע / זיהוי
       <div class="row" style="margin-top:4px">${COLORS.map((c, i) => `<button type="button" data-p-col="${i}" style="width:44px;height:44px;border-radius:50%;background:${c};border:${(me.color || 0) === i ? '3px solid var(--acc)' : '1.5px solid var(--field)'}"></button>`).join('')}</div>
     </div>
     <button type="button" class="btn" id="save-profile" data-col="${me.color || 0}">שמור פרופיל</button>
   `);
+}
+
+function updateProfilePhotoPreviewInSheet() {
+  const box = $('#prof-photo-preview');
+  const me = S.members[S.uid] || { name: '', color: 0 };
+  const colIdx = Number($('#save-profile')?.dataset?.col ?? (me.color || 0));
+  const curName = ($('#f-p-name')?.value || me.name || '?').trim();
+  if (box) {
+    box.innerHTML = draftProfilePhoto
+      ? `<img src="${draftProfilePhoto}" alt="תמונת פרופיל" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.14)">`
+      : `<div class="av" style="width:56px;height:56px;font-size:20px;background:${COLORS[colIdx] || COLORS[0]}">${esc(curName.slice(0, 1) || '?')}</div>`;
+  }
 }
 
 document.addEventListener('input', e => {
@@ -4584,7 +4943,7 @@ document.addEventListener('click', e => {
       draw();
       return;
     }
-    const memberObj = { name: cleanName, color: S.ob.color, createdAt: Date.now() };
+    const memberObj = { name: cleanName, color: S.ob.color, photo: S.ob.photo || '', createdAt: Date.now() };
     S.members[S.uid] = memberObj;
     localStorage.setItem(LOCAL_LOCK_KEY, '1');
     localStorage.setItem(LOCAL_NAME_KEY, cleanName);
@@ -5073,11 +5432,31 @@ document.addEventListener('click', e => {
     });
     return;
   }
+  if (el.id === 'ob-pick-photo') {
+    const inp = $('#ob-photo-input');
+    if (inp) { inp.value = ''; inp.click(); }
+    return;
+  }
+  if (el.id === 'ob-clear-photo') {
+    S.ob.photo = '';
+    draw();
+    return;
+  }
+  if (el.id === 'prof-pick-photo') {
+    const inp = $('#prof-photo-input');
+    if (inp) { inp.value = ''; inp.click(); }
+    return;
+  }
+  if (el.id === 'prof-clear-photo') {
+    draftProfilePhoto = '';
+    showProfileSheet();
+    return;
+  }
   if (el.id === 'save-profile') {
     const name = $('#f-p-name').value.trim();
     if (!name) { toast('נא להזין שם'); return; }
     const col = Number(el.dataset.col || 0);
-    const memberObj = { ...(S.members[S.uid] || {}), name, color: col };
+    const memberObj = { ...(S.members[S.uid] || {}), name, color: col, photo: draftProfilePhoto || '' };
     S.members[S.uid] = memberObj;
     localStorage.setItem(LOCAL_NAME_KEY, name);
     const patch = { [`members/${S.uid}`]: memberObj };
@@ -5092,16 +5471,76 @@ document.addEventListener('click', e => {
     return;
   }
 
-  if (el.id === 'sos-trigger') { S.sosAsk = true; draw(); return; }
+  if (el.id === 'open-sos-sheet') { showSosConfirmSheet(); return; }
+  if (el.id === 'safe-arrival-btn') { sendSafeArrivalCheckin(); return; }
+  if (el.dataset.sosFocusMap) {
+    S.tab = 'map';
+    S.mapMode = 'fam';
+    S.selectedMember = el.dataset.sosFocusMap;
+    draw();
+    return;
+  }
+  if (el.id === 'open-emergency-card') { showEmergencyCardSheet(); return; }
+  if (el.id === 'save-emergency-card') {
+    if (!isGroupAdmin()) { toast('רק מנהל הקבוצה יכול לעדכן כרטיס חירום'); return; }
+    const ec = {
+      parentPhone: ($('#f-ec-phone')?.value || '').trim(),
+      localEmergency: ($('#f-ec-local')?.value || '').trim(),
+      medicalNotes: ($('#f-ec-med')?.value || '').trim(),
+      updatedAt: Date.now()
+    };
+    S.emergencyCard = ec;
+    syncRoom({ emergencyCard: ec });
+    closeSheet();
+    draw();
+    toast('כרטיס הבטיחות נשמר לכל המשפחה');
+    return;
+  }
+  if (el.id === 'open-safe-zone') { showSafeZoneSheet(); return; }
+  if (el.id === 'save-safe-zone') {
+    if (!isGroupAdmin()) { toast('רק מנהל הקבוצה יכול להגדיר אזור ביטחון'); return; }
+    const centerChoice = $('#f-sz-center')?.value || 'me';
+    let lat = null, lng = null;
+    if (centerChoice === 'hotel' && typeof S.trip?.hotelLat === 'number') {
+      lat = S.trip.hotelLat;
+      lng = S.trip.hotelLng;
+    } else {
+      const c = getSearchCenter();
+      if (c) { lat = c.lat; lng = c.lng; }
+    }
+    if (typeof lat !== 'number' || typeof lng !== 'number') {
+      toast('הפעל שיתוף מיקום או הגדר מלון כדי לקבוע מרכז לאזור הביטחון');
+      return;
+    }
+    const sz = {
+      active: true,
+      label: ($('#f-sz-label')?.value || '').trim() || 'אזור ביטחון',
+      radiusM: Number($('#f-sz-radius')?.value || 500) || 500,
+      lat,
+      lng,
+      updatedAt: Date.now()
+    };
+    S.safeZone = sz;
+    syncRoom({ safeZone: sz });
+    closeSheet();
+    draw();
+    toast(`אזור ביטחון הופעל (${sz.radiusM} מ׳)`);
+    return;
+  }
+  if (el.id === 'disable-safe-zone') {
+    S.safeZone = null;
+    syncRoom({ safeZone: null });
+    closeSheet();
+    draw();
+    toast('אזור הביטחון כובה');
+    return;
+  }
+  if (el.id === 'sos-trigger') { showSosConfirmSheet(); return; }
   if (el.id === 'sos-cancel') { S.sosAsk = false; draw(); return; }
   if (el.id === 'sos-confirm') {
-    S.sosAsk = false;
-    const sosObj = { active: true, at: Date.now(), name: S.members[S.uid]?.name || '' };
-    S.sos[S.uid] = sosObj;
-    startLocWatch(true);
-    syncRoom({ [`sos/${S.uid}`]: sosObj });
-    draw();
-    toast('התראת SOS נשלחה למשפחה');
+    const note = ($('#f-sos-note')?.value || '').trim();
+    closeSheet();
+    activateSosEmergency(note);
     return;
   }
   if (el.dataset.delMember) {
@@ -5191,7 +5630,32 @@ document.addEventListener('click', e => {
   }
 });
 
-document.addEventListener('change', e => {
+document.addEventListener('change', async e => {
+  if (e.target && e.target.id === 'prof-photo-input') {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      draftProfilePhoto = await compressImageToDataUrl(file, 320, 0.72);
+      updateProfilePhotoPreviewInSheet();
+      toast('תמונת הפרופיל נבחרה — לחץ ״שמור פרופיל״ לעדכון');
+    } catch (_) {
+      toast('לא ניתן לטעון את התמונה');
+    }
+    return;
+  }
+  if (e.target && e.target.id === 'ob-photo-input') {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      S.ob.photo = await compressImageToDataUrl(file, 320, 0.72);
+      draw();
+      toast('תמונת הפרופיל נבחרה');
+    } catch (_) {
+      toast('לא ניתן לטעון את התמונה');
+    }
+    return;
+  }
+
   if (e.target && e.target.id === 'ticket-camera-input') {
     const file = e.target.files && e.target.files[0];
     if (file) {
@@ -5663,6 +6127,11 @@ function showSiriSetupSheet() {
       title: '4. "היי סירי, חפש בסביבה"',
       desc: 'פותח מיד את חיפוש העסקים והמפה סביבך (ניתן להוסיף &q=פיצה בסוף הכתובת).',
       url: `${base}?action=search`
+    },
+    {
+      title: '5. "היי סירי, מצוקה" (בטיחות)',
+      desc: 'מפעיל מיד אות מצוקה SOS, משדר GPS חי לכל המשפחה ומקפיץ התראה אצל אבא.',
+      url: `${base}?action=sos`
     }
   ];
 
