@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>הטיול המשפחתי - v2.1.4</title>
+<title>הטיול המשפחתי - v2.1.5</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -153,7 +153,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .safety-bar{display:flex;gap:9px;align-items:stretch}
 .equal-pair{display:flex;gap:8px;align-items:stretch}
 .equal-pair>*{flex:1 1 0;min-width:0;min-height:46px;padding:0 12px;white-space:nowrap}
-.safe-ok-btn{flex:1.25;min-height:50px;padding:0 14px;border-radius:16px;border:1px solid rgba(15,81,50,0.28);background:linear-gradient(180deg,#F7FCF9 0%,#E6F4EC 100%);color:var(--ok);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 6px 16px -6px rgba(15,81,50,0.22),inset 0 1px 0 #FFFFFF;transition:transform .14s ease}
+.safe-ok-btn{flex:1.25;min-height:50px;padding:0 14px;border-radius:16px;border:1px solid var(--silver-strong);background:linear-gradient(180deg,#FFFFFF 0%,#F3F6FA 100%);color:var(--ink);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:var(--shadow-card);transition:transform .14s ease,border-color .16s ease}
+.safe-ok-btn:hover{border-color:var(--ink)}
+.map-safety-card{background:linear-gradient(180deg,#FFFFFF 0%,#F7F9FC 100%);border:1px solid var(--silver);border-radius:var(--radius-card);padding:15px 16px;box-shadow:var(--shadow-card);display:flex;flex-direction:column;gap:10px}
 .safe-ok-btn:active{transform:scale(0.98)}
 .sos-quick-btn{flex:1;min-height:50px;padding:0 14px;border-radius:16px;border:1px solid rgba(255,255,255,0.28);background:linear-gradient(180deg,#D93025 0%,#A51D15 100%);color:#FFFFFF;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 8px 20px -6px rgba(179,38,30,0.42);transition:transform .14s ease}
 .sos-quick-btn:active{transform:scale(0.98)}
@@ -247,7 +249,7 @@ const CATS = [
   ['pharmacies', 'בתי מרקחת'],
   ['parking', 'חניונים']
 ];
-const APP_VERSION = 'v2.1.4';
+const APP_VERSION = 'v2.1.5';
 const ROUND = 10;
 const QUESTION_SEC = 35;
 const LOCAL_USER_KEY = 'family_trip_uid_v1';
@@ -3800,6 +3802,17 @@ function renderMap() {
         </div>
       </div>
     </div>`}
+
+    <div class="map-safety-card" aria-label="סטטוס בטיחות והגעה">
+      <div class="between">
+        <div class="small" style="font-weight:600;color:var(--ink)">${S.checkins[S.uid]?.status ? `סטטוס נוכחי: ${esc(S.checkins[S.uid].status)}` : 'עדכון הגעה מהיר למשפחה'}</div>
+        <span class="pill-silver">GPS</span>
+      </div>
+      <div class="safety-bar">
+        <button type="button" class="safe-ok-btn" id="safe-arrival-btn">${svg('shield', 19)} הגעתי בשלום</button>
+        <button type="button" class="sos-quick-btn ${S.sos[S.uid]?.active ? 'active' : ''}" id="open-sos-sheet">${svg('bolt', 18)} מצוקה SOS</button>
+      </div>
+    </div>
   </div>`;
 }
 
