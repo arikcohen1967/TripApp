@@ -156,6 +156,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .safe-ok-btn{flex:1.25;min-height:50px;padding:0 14px;border-radius:16px;border:1px solid var(--silver-strong);background:linear-gradient(180deg,#FFFFFF 0%,#F3F6FA 100%);color:var(--ink);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:var(--shadow-card);transition:transform .14s ease,border-color .16s ease}
 .safe-ok-btn:hover{border-color:var(--ink)}
 .map-safety-card{background:linear-gradient(180deg,#FFFFFF 0%,#F7F9FC 100%);border:1px solid var(--silver);border-radius:var(--radius-card);padding:15px 16px;box-shadow:var(--shadow-card);display:flex;flex-direction:column;gap:10px}
+.geo-emerg-card{background:linear-gradient(180deg,#FFFFFF 0%,#F7F9FC 100%);border:1px solid var(--silver);border-top:2.5px solid var(--ink);border-radius:var(--radius-card);padding:16px;box-shadow:var(--shadow-card);display:flex;flex-direction:column;gap:12px}
+.geo-emerg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:420px){.geo-emerg-grid{grid-template-columns:1fr}}
+.geo-emerg-tile{background:linear-gradient(180deg,#FFFFFF 0%,#F3F6FA 100%);border:1px solid var(--silver);border-radius:15px;padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;box-shadow:0 3px 10px -4px rgba(10,12,16,0.06)}
+.geo-emerg-lbl{font-size:12.5px;font-weight:700;color:var(--mut)}
+.geo-emerg-val{font-size:15.5px;font-weight:700;color:var(--ink);direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.geo-emerg-sub{font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.geo-emerg-call{min-height:36px;padding:0 10px;border-radius:11px;background:linear-gradient(180deg,#232830 0%,#0A0C10 100%);color:#FFFFFF;font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid rgba(255,255,255,0.2)}
 .safe-ok-btn:active{transform:scale(0.98)}
 .sos-quick-btn{flex:1;min-height:50px;padding:0 14px;border-radius:16px;border:1px solid rgba(255,255,255,0.28);background:linear-gradient(180deg,#D93025 0%,#A51D15 100%);color:#FFFFFF;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 8px 20px -6px rgba(179,38,30,0.42);transition:transform .14s ease}
 .sos-quick-btn:active{transform:scale(0.98)}
@@ -1897,6 +1905,24 @@ const S = {
   scores: _cached?.scores || {},
   checkins: _cached?.checkins || {},
   emergencyCard: _cached?.emergencyCard || null,
+  geoEmerg: {
+    countryCode: 'IL',
+    countryName: 'ישראל',
+    cityName: '',
+    police: '100',
+    ambulance: '101',
+    fire: '102',
+    hospitalName: 'מוקד חירום רפואי / בית חולים קרוב',
+    hospitalPhone: '101',
+    hospitalLat: null,
+    hospitalLng: null,
+    embassyName: 'משרד החוץ — חדר מצב (בישראל)',
+    embassyPhone: '+972-2-5303155',
+    embassyAddr: 'שדרות יצחק רבין 9, ירושלים',
+    status: 'idle',
+    updatedAt: 0
+  },
+  geoEmergLastKey: '',
   safeZone: _cached?.safeZone || null,
   batteryPct: null,
   batteryLowSent: false,
@@ -2851,6 +2877,7 @@ function activateSosEmergency(customNote = '') {
   toast('אות מצוקה (SOS) נשלח מיד עם מיקום GPS מדויק!');
 }
 
+  if (e.target.id === 'refresh-geo-emerg') { resolveGeoEmergencyNumbers(true); return; }
 function showSosConfirmSheet() {
   const adminEntry = Object.entries(S.members || {}).find(([, m]) => isEricName(m?.name));
   const adminName = adminEntry ? adminEntry[1].name : 'אבא / מנהל הקבוצה';
@@ -3048,6 +3075,7 @@ function pushLoc(pos) {
     ...(typeof S.batteryPct === 'number' ? { batt: S.batteryPct } : {})
   };
   S.locs[S.uid] = locData;
+  resolveGeoEmergencyNumbers(false);
   S.geo = '';
   syncRoom({ [`locs/${S.uid}`]: locData }).finally(() => {
     lastPush = Date.now();
@@ -3124,6 +3152,9 @@ function render() {
   else html = renderMore();
 
   v.innerHTML = renderSosBanner() + html;
+  if (S.tab === 'map') {
+    resolveGeoEmergencyNumbers(false);
+  }
   if (S.tab === 'map' && S.mapMode === 'fam') {
     requestAnimationFrame(initFindMyMap);
   } else if (S.tab === 'map' && S.mapMode === 'near') {
@@ -3683,6 +3714,401 @@ function initNearMap() {
   nearMap = map;
 }
 
+
+const COUNTRY_EMERGENCY_DB = {
+  IL: {
+    countryName: 'ישראל',
+    police: '100',
+    ambulance: '101',
+    fire: '102',
+    hospitalName: 'מוקד חירום רפואי / בית חולים קרוב',
+    hospitalPhone: '101',
+    embassyName: 'משרד החוץ — חדר מצב (בישראל)',
+    embassyPhone: '+972-2-5303155',
+    embassyAddr: 'שדרות יצחק רבין 9, ירושלים'
+  },
+  IT: {
+    countryName: 'איטליה',
+    police: '112',
+    ambulance: '118',
+    fire: '115',
+    hospitalName: 'Pronto Soccorso / בית חולים קרוב',
+    hospitalPhone: '118',
+    embassyName: 'שגרירות ישראל ברומא',
+    embassyPhone: '+39-06-36198500',
+    embassyAddr: 'Via Michele Mercati 14, Roma'
+  },
+  FR: {
+    countryName: 'צרפת',
+    police: '17',
+    ambulance: '15',
+    fire: '18',
+    hospitalName: 'SAMU / בית חולים קרוב',
+    hospitalPhone: '15',
+    embassyName: 'שגרירות ישראל בפריז',
+    embassyPhone: '+33-1-40765500',
+    embassyAddr: '3 Rue Rabelais, 75008 Paris'
+  },
+  DE: {
+    countryName: 'גרמניה',
+    police: '110',
+    ambulance: '112',
+    fire: '112',
+    hospitalName: 'Notarzt / בית חולים קרוב',
+    hospitalPhone: '112',
+    embassyName: 'שגרירות ישראל בברלין',
+    embassyPhone: '+49-30-89045500',
+    embassyAddr: 'Auguste-Viktoria-Straße 74, 14193 Berlin'
+  },
+  ES: {
+    countryName: 'ספרד',
+    police: '091',
+    ambulance: '061',
+    fire: '080',
+    hospitalName: 'Emergencias Sanitarias / בית חולים קרוב',
+    hospitalPhone: '061',
+    embassyName: 'שגרירות ישראל במדריד',
+    embassyPhone: '+34-91-7827200',
+    embassyAddr: 'Calle Velázquez 150, 28002 Madrid'
+  },
+  GB: {
+    countryName: 'בריטניה',
+    police: '999',
+    ambulance: '999',
+    fire: '999',
+    hospitalName: 'NHS / בית חולים קרוב',
+    hospitalPhone: '999',
+    embassyName: 'שגרירות ישראל בלונדון',
+    embassyPhone: '+44-20-79579500',
+    embassyAddr: '2 Palace Green, London W8 4QB'
+  },
+  GR: {
+    countryName: 'יוון',
+    police: '100',
+    ambulance: '166',
+    fire: '199',
+    hospitalName: 'EKAB / בית חולים קרוב',
+    hospitalPhone: '166',
+    embassyName: 'שגרירות ישראל באתונה',
+    embassyPhone: '+30-210-6719530',
+    embassyAddr: 'Marathonodromon 1, Paleo Psychiko, Athens'
+  },
+  CY: {
+    countryName: 'קפריסין',
+    police: '199',
+    ambulance: '199',
+    fire: '199',
+    hospitalName: 'מוקד חירום רפואי / בית חולים קרוב',
+    hospitalPhone: '199',
+    embassyName: 'שגרירות ישראל בניקוסיה',
+    embassyPhone: '+357-22-369500',
+    embassyAddr: '44 Mnasiadou Street, 1065 Nicosia'
+  },
+  US: {
+    countryName: 'ארצות הברית',
+    police: '911',
+    ambulance: '911',
+    fire: '911',
+    hospitalName: 'Emergency / בית חולים קרוב',
+    hospitalPhone: '911',
+    embassyName: 'שגרירות ישראל בוושינגטון',
+    embassyPhone: '+1-202-3645500',
+    embassyAddr: '3514 International Dr NW, Washington, DC'
+  },
+  NL: {
+    countryName: 'הולנד',
+    police: '112',
+    ambulance: '112',
+    fire: '112',
+    hospitalName: 'Spoed / בית חולים קרוב',
+    hospitalPhone: '112',
+    embassyName: 'שגרירות ישראל בהאג',
+    embassyPhone: '+31-70-3760500',
+    embassyAddr: 'Johan de Wittlaan 12, 2517 JR Den Haag'
+  },
+  AT: {
+    countryName: 'אוסטריה',
+    police: '133',
+    ambulance: '144',
+    fire: '122',
+    hospitalName: 'Rettung / בית חולים קרוב',
+    hospitalPhone: '144',
+    embassyName: 'שגרירות ישראל בווינה',
+    embassyPhone: '+43-1-476460',
+    embassyAddr: 'Anton Frank Gasse 20, 1180 Wien'
+  },
+  CH: {
+    countryName: 'שווייץ',
+    police: '117',
+    ambulance: '144',
+    fire: '118',
+    hospitalName: 'Sanität / בית חולים קרוב',
+    hospitalPhone: '144',
+    embassyName: 'שגרירות ישראל בברן',
+    embassyPhone: '+41-31-3563500',
+    embassyAddr: 'Alpenstrasse 32, 3006 Bern'
+  },
+  TH: {
+    countryName: 'תאילנד',
+    police: '191',
+    ambulance: '1669',
+    fire: '199',
+    hospitalName: 'מוקד חירום רפואי / בית חולים קרוב',
+    hospitalPhone: '1669',
+    embassyName: 'שגרירות ישראל בבנגקוק',
+    embassyPhone: '+66-2-2049200',
+    embassyAddr: '25th Fl., Ocean Tower II, Bangkok'
+  }
+};
+
+function getActiveGeoCoords() {
+  const me = S.locs[S.uid];
+  if (me && typeof me.lat === 'number' && typeof me.lng === 'number') {
+    return { lat: me.lat, lng: me.lng };
+  }
+  const c = getSearchCenter();
+  if (c && typeof c.lat === 'number' && typeof c.lng === 'number') {
+    return { lat: c.lat, lng: c.lng };
+  }
+  return null;
+}
+
+async function fetchNearestHospitalAndEmbassy(lat, lng, countryCode, countryName) {
+  let hospitalName = S.geoEmerg.hospitalName;
+  let hospitalPhone = S.geoEmerg.hospitalPhone;
+  let hospitalLat = null;
+  let hospitalLng = null;
+  let embassyName = S.geoEmerg.embassyName;
+  let embassyPhone = S.geoEmerg.embassyPhone;
+  let embassyAddr = S.geoEmerg.embassyAddr;
+
+  try {
+    const ql = `[out:json][timeout:8];(
+      nwr(around:12000,${lat},${lng})["amenity"="hospital"]["name"];
+      nwr(around:80000,${lat},${lng})["amenity"="embassy"]["country"~"Israel|ישראל",i];
+      nwr(around:80000,${lat},${lng})["diplomatic"="embassy"]["country"~"Israel|ישראל",i];
+    );out center 10;`;
+    const res = await fetch('https://overpass-api.de/api/interpreter', {
+      method: 'POST',
+      body: 'data=' + encodeURIComponent(ql)
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const els = Array.isArray(data?.elements) ? data.elements : [];
+      let bestHosp = null;
+      let bestEmb = null;
+      for (const el of els) {
+        const eLat = typeof el.lat === 'number' ? el.lat : el.center?.lat;
+        const eLng = typeof el.lon === 'number' ? el.lon : el.center?.lon;
+        if (typeof eLat !== 'number' || typeof eLng !== 'number') continue;
+        const dist = calcDistKm(lat, lng, eLat, eLng);
+        const tags = el.tags || {};
+        if (tags.amenity === 'hospital') {
+          if (!bestHosp || dist < bestHosp.dist) {
+            bestHosp = {
+              name: tags['name:he'] || tags.name || tags['name:en'] || 'בית חולים קרוב',
+              phone: tags.phone || tags['contact:phone'] || '',
+              lat: eLat,
+              lng: eLng,
+              dist
+            };
+          }
+        } else if (tags.amenity === 'embassy' || tags.diplomatic === 'embassy') {
+          if (!bestEmb || dist < bestEmb.dist) {
+            bestEmb = {
+              name: tags['name:he'] || tags.name || `שגרירות ישראל (${countryName})`,
+              phone: tags.phone || tags['contact:phone'] || '',
+              addr: [tags['addr:street'], tags['addr:housenumber'], tags['addr:city']].filter(Boolean).join(', '),
+              dist
+            };
+          }
+        }
+      }
+      if (bestHosp) {
+        hospitalName = bestHosp.name;
+        hospitalLat = bestHosp.lat;
+        hospitalLng = bestHosp.lng;
+        if (bestHosp.phone) hospitalPhone = bestHosp.phone;
+      }
+      if (bestEmb) {
+        embassyName = bestEmb.name;
+        if (bestEmb.phone) embassyPhone = bestEmb.phone;
+        if (bestEmb.addr) embassyAddr = bestEmb.addr;
+      }
+    }
+  } catch (_) {}
+
+  return { hospitalName, hospitalPhone, hospitalLat, hospitalLng, embassyName, embassyPhone, embassyAddr };
+}
+
+async function resolveGeoEmergencyNumbers(force = false) {
+  let pt = getActiveGeoCoords();
+  if (!pt && navigator.geolocation) {
+    pt = await requestLivePositionOnce();
+  }
+  if (!pt) {
+    const base = COUNTRY_EMERGENCY_DB.IL;
+    S.geoEmerg = {
+      ...S.geoEmerg,
+      countryCode: 'IL',
+      countryName: base.countryName,
+      police: base.police,
+      ambulance: base.ambulance,
+      fire: base.fire,
+      hospitalName: base.hospitalName,
+      hospitalPhone: base.hospitalPhone,
+      embassyName: base.embassyName,
+      embassyPhone: base.embassyPhone,
+      embassyAddr: base.embassyAddr,
+      status: 'ready',
+      updatedAt: Date.now()
+    };
+    draw();
+    return;
+  }
+
+  const key = `${pt.lat.toFixed(2)},${pt.lng.toFixed(2)}`;
+  if (!force && S.geoEmergLastKey === key && S.geoEmerg.status === 'ready') return;
+  S.geoEmergLastKey = key;
+  S.geoEmerg.status = 'loading';
+  draw();
+
+  try {
+    const revRes = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${pt.lat}&lon=${pt.lng}&format=jsonv2&addressdetails=1&accept-language=he,en`);
+    let cc = 'IL';
+    let cName = 'ישראל';
+    let city = '';
+    if (revRes.ok) {
+      const rev = await revRes.json();
+      cc = String(rev?.address?.country_code || 'IL').toUpperCase();
+      city = rev?.address?.city || rev?.address?.town || rev?.address?.village || rev?.address?.county || '';
+      const known = COUNTRY_EMERGENCY_DB[cc];
+      cName = known ? known.countryName : (rev?.address?.country || cc);
+    }
+
+    const known = COUNTRY_EMERGENCY_DB[cc] || {
+      countryName: cName,
+      police: '112',
+      ambulance: '112',
+      fire: '112',
+      hospitalName: 'בית חולים קרוב / מוקד 112',
+      hospitalPhone: '112',
+      embassyName: `נציגות / שגרירות ישראל (${cName})`,
+      embassyPhone: '+972-2-5303155',
+      embassyAddr: ''
+    };
+
+    const details = await fetchNearestHospitalAndEmbassy(pt.lat, pt.lng, cc, cName);
+
+    S.geoEmerg = {
+      countryCode: cc,
+      countryName: known.countryName,
+      cityName: city,
+      police: known.police,
+      ambulance: known.ambulance,
+      fire: known.fire,
+      hospitalName: details.hospitalName || known.hospitalName,
+      hospitalPhone: details.hospitalPhone || known.hospitalPhone,
+      hospitalLat: details.hospitalLat,
+      hospitalLng: details.hospitalLng,
+      embassyName: details.embassyName || known.embassyName,
+      embassyPhone: details.embassyPhone || known.embassyPhone,
+      embassyAddr: details.embassyAddr || known.embassyAddr,
+      status: 'ready',
+      updatedAt: Date.now()
+    };
+
+    const nextCard = {
+      ...(S.emergencyCard || {}),
+      localEmergency: `משטרה: ${known.police} • מד״א/אמבולנס: ${known.ambulance} • מכבי אש: ${known.fire}`,
+      geoCountry: known.countryName,
+      geoCity: city
+    };
+    S.emergencyCard = nextCard;
+    saveOfflineCache();
+    draw();
+  } catch (_) {
+    S.geoEmerg.status = 'ready';
+    draw();
+  }
+}
+
+function renderGeoEmergencyCard() {
+  const g = S.geoEmerg || {};
+  const locText = [g.countryName || 'ישראל', g.cityName].filter(Boolean).join(' • ');
+  const hospNav = (typeof g.hospitalLat === 'number' && typeof g.hospitalLng === 'number')
+    ? `https://waze.com/ul?ll=${g.hospitalLat},${g.hospitalLng}&navigate=yes`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(g.hospitalName || 'בית חולים')}`;
+
+  return `<section class="geo-emerg-card" aria-label="מספרי חירום לפי מיקום נוכחי">
+    <div class="between">
+      <div>
+        <div class="h2" style="font-size:17px">חירום חכם לפי מיקום (${esc(locText)})</div>
+        <div class="small">${g.status === 'loading' ? 'מזהה מיקום ומעדכן מספרי חירום...' : 'מתעדכן אוטומטית לפי מיקום הטלפון • חיוג ישיר'}</div>
+      </div>
+      <button type="button" class="mini o" id="refresh-geo-emerg">רענן</button>
+    </div>
+
+    <div class="geo-emerg-grid">
+      <div class="geo-emerg-tile">
+        <div>
+          <div class="geo-emerg-lbl">משטרה</div>
+          <div class="geo-emerg-val">${esc(g.police || '100')}</div>
+        </div>
+        <a class="geo-emerg-call" href="tel:${esc(g.police || '100')}">${svg('phone', 14)} חייג</a>
+      </div>
+
+      <div class="geo-emerg-tile">
+        <div>
+          <div class="geo-emerg-lbl">מד״א / אמבולנס</div>
+          <div class="geo-emerg-val">${esc(g.ambulance || '101')}</div>
+        </div>
+        <a class="geo-emerg-call" href="tel:${esc(g.ambulance || '101')}">${svg('phone', 14)} חייג</a>
+      </div>
+
+      <div class="geo-emerg-tile">
+        <div>
+          <div class="geo-emerg-lbl">בית חולים קרוב</div>
+          <div class="geo-emerg-sub">${esc(g.hospitalName || 'בית חולים קרוב')}</div>
+          <div class="geo-emerg-val" style="font-size:14px;margin-top:2px">${esc(g.hospitalPhone || '101')}</div>
+        </div>
+        <div class="row" style="gap:5px">
+          <a class="geo-emerg-call" style="flex:1" href="tel:${esc(g.hospitalPhone || '101')}">${svg('phone', 13)} חייג</a>
+          <a class="mini o" style="min-height:36px;padding:0 8px;font-size:12.5px" href="${hospNav}" target="_blank" rel="noopener noreferrer">מפה</a>
+        </div>
+      </div>
+
+      <div class="geo-emerg-tile">
+        <div>
+          <div class="geo-emerg-lbl">שגרירות / נציגות ישראל</div>
+          <div class="geo-emerg-sub">${esc(g.embassyName || 'משרד החוץ')}</div>
+          <div class="geo-emerg-val" style="font-size:14px;margin-top:2px">${esc(g.embassyPhone || '+972-2-5303155')}</div>
+        </div>
+        <a class="geo-emerg-call" href="tel:${esc(g.embassyPhone || '+972-2-5303155')}">${svg('phone', 14)} חייג</a>
+      </div>
+
+      <div class="geo-emerg-tile">
+        <div>
+          <div class="geo-emerg-lbl">מכבי אש וחילוץ</div>
+          <div class="geo-emerg-val">${esc(g.fire || '102')}</div>
+        </div>
+        <a class="geo-emerg-call" href="tel:${esc(g.fire || '102')}">${svg('phone', 14)} חייג</a>
+      </div>
+
+      <div class="geo-emerg-tile">
+        <div>
+          <div class="geo-emerg-lbl">מוקד סיוע למשפחה</div>
+          <div class="geo-emerg-sub">${esc((S.emergencyCard?.parentPhone) ? 'אבא / מנהל קבוצה' : 'הגדר מספר אישי')}</div>
+          <div class="geo-emerg-val" style="font-size:14px;margin-top:2px">${esc(S.emergencyCard?.parentPhone || 'לא הוזן')}</div>
+        </div>
+        ${S.emergencyCard?.parentPhone
+          ? `<a class="geo-emerg-call" href="tel:${esc(S.emergencyCard.parentPhone)}">${svg('phone', 14)} חייג</a>`
+          : `<button type="button" class="mini o" style="min-height:36px;font-size:12.5px" id="open-emergency-card">הגדר</button>`}
+      </div>
+    </div>
+  </section>`;
+}
+
 function renderMap() {
   const myOn = Boolean(S.locs[S.uid]?.on);
   const ms = Object.entries(S.members);
@@ -3817,6 +4243,8 @@ function renderMap() {
         <button type="button" class="sos-quick-btn ${S.sos[S.uid]?.active ? 'active' : ''}" id="open-sos-sheet">${svg('bolt', 18)} מצוקה SOS</button>
       </div>
     </div>
+
+    ${renderGeoEmergencyCard()}
   </div>`;
 }
 
@@ -5998,7 +6426,8 @@ async function processVoiceCommand(rawSpoken) {
         S.mapMode = 'fam';
         S.selectedMember = mid;
         S.userPickedMember = true;
-        draw();
+        resolveGeoEmergencyNumbers(false);
+draw();
         updateVoiceSheetUi();
         speakHebrew(reply);
         return;
