@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>הטיול המשפחתי - v2.1.5</title>
+<title>הטיול המשפחתי - v2.1.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -249,7 +249,7 @@ const CATS = [
   ['pharmacies', 'בתי מרקחת'],
   ['parking', 'חניונים']
 ];
-const APP_VERSION = 'v2.1.5';
+const APP_VERSION = 'v2.1.6';
 const ROUND = 10;
 const QUESTION_SEC = 35;
 const LOCAL_USER_KEY = 'family_trip_uid_v1';
@@ -1875,6 +1875,7 @@ const S = {
   filter: 'all',
   mapMode: 'fam',
   selectedMember: null,
+  userPickedMember: false,
   cat: 'restaurants',
   nearQuery: '',
   nearResults: [],
@@ -3592,12 +3593,14 @@ function initFindMyMap() {
     `);
     marker.on('click', () => {
       S.selectedMember = id;
+      S.userPickedMember = true;
+      marker.openPopup();
     });
     findMyMarkers[id] = marker;
     bounds.push([l.lat, l.lng]);
   });
 
-  if (S.selectedMember && findMyMarkers[S.selectedMember]) {
+  if (S.userPickedMember && S.selectedMember && findMyMarkers[S.selectedMember]) {
     const sel = S.locs[S.selectedMember];
     if (sel && typeof sel.lat === 'number' && typeof sel.lng === 'number') {
       map.setView([sel.lat, sel.lng], 16);
@@ -4898,6 +4901,7 @@ document.addEventListener('click', e => {
     const l = S.locs[mid];
     if (l && typeof l.lat === 'number' && typeof l.lng === 'number') {
       S.selectedMember = mid;
+      S.userPickedMember = true;
       if (findMyMap) {
         findMyMap.setView([l.lat, l.lng], 16);
         if (findMyMarkers[mid]) findMyMarkers[mid].openPopup();
@@ -5345,7 +5349,7 @@ document.addEventListener('click', e => {
   }
 
   if (el.dataset.mm) { S.mapMode = el.dataset.mm; draw(); return; }
-  if (el.id === 'fm-fit-all') { S.selectedMember = null; draw(); return; }
+  if (el.id === 'fm-fit-all') { S.selectedMember = null; S.userPickedMember = false; draw(); return; }
   if (el.id === 'near-q-clear') {
     S.nearQuery = '';
     S.nearResults = [];
@@ -5513,6 +5517,7 @@ document.addEventListener('click', e => {
     S.tab = 'map';
     S.mapMode = 'fam';
     S.selectedMember = el.dataset.sosFocusMap;
+    S.userPickedMember = true;
     draw();
     return;
   }
@@ -5991,6 +5996,7 @@ async function processVoiceCommand(rawSpoken) {
         S.tab = 'map';
         S.mapMode = 'fam';
         S.selectedMember = mid;
+        S.userPickedMember = true;
         draw();
         updateVoiceSheetUi();
         speakHebrew(reply);
