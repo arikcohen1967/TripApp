@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>הטיול המשפחתי - v1.9.8</title>
+<title>הטיול המשפחתי - v2.0.1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -11,112 +11,119 @@
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <style>
 :root{
-  --bg:#FAFBFD;
+  --bg:#FFFFFF;
+  --bg2:#F7F9FC;
   --card:#FFFFFF;
-  --line:rgba(15,23,42,0.09);
-  --silver:rgba(148,163,184,0.36);
-  --silver-hi:rgba(255,255,255,0.94);
-  --ink:#0B0D10;
-  --mut:#525B68;
-  --acc:#181C22;
+  --line:rgba(15,23,42,0.08);
+  --silver:rgba(148,163,184,0.38);
+  --silver-strong:rgba(100,116,139,0.52);
+  --silver-hi:rgba(255,255,255,0.96);
+  --ink:#0A0C10;
+  --mut:#4E5766;
+  --acc:#0F131A;
   --on:#FFFFFF;
-  --soft:#F1F4F8;
-  --chip:#F4F6FA;
+  --soft:#F2F5FA;
+  --chip:#F5F7FA;
   --bad:#B3261E;
   --badsoft:#FBEAE7;
+  --ok:#0F5132;
+  --oksoft:#EBF7F0;
   --field:#CBD2DC;
-  --shadow-card:0 10px 26px -8px rgba(15,23,42,0.07),0 2px 6px -1px rgba(15,23,42,0.04),inset 0 1px 0 var(--silver-hi);
-  --shadow-float:0 16px 36px -10px rgba(15,23,42,0.12),0 4px 12px -2px rgba(15,23,42,0.06),inset 0 1px 0 var(--silver-hi);
-  --shadow-hero:0 18px 40px -12px rgba(11,13,16,0.12),0 4px 14px -2px rgba(15,23,42,0.06),inset 0 1px 0 var(--silver-hi);
-  --shadow-btn:0 8px 20px -6px rgba(11,13,16,0.34);
+  --shadow-card:0 12px 28px -10px rgba(10,12,16,0.08),0 2px 6px -1px rgba(10,12,16,0.04),inset 0 1px 0 var(--silver-hi);
+  --shadow-float:0 18px 38px -12px rgba(10,12,16,0.13),0 4px 12px -2px rgba(10,12,16,0.06),inset 0 1px 0 var(--silver-hi);
+  --shadow-hero:0 20px 44px -14px rgba(10,12,16,0.14),0 4px 14px -2px rgba(10,12,16,0.06),inset 0 1px 0 var(--silver-hi);
+  --shadow-btn:0 10px 22px -7px rgba(10,12,16,0.38);
   color-scheme:light;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{height:100%;width:100%;max-width:100vw;overflow-x:hidden;scroll-padding-top:env(safe-area-inset-top,0px);touch-action:manipulation}
-body{margin:0;height:100%;width:100%;max-width:100vw;overflow-x:hidden;background:linear-gradient(180deg,#FFFFFF 0%,#F8F9FC 52%,#F2F4F8 100%);color:var(--ink);font-family:'Heebo',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:16px;line-height:1.48;-webkit-text-size-adjust:100%;touch-action:pan-y;padding-top:env(safe-area-inset-top,0px)}
-button,input,select{font-family:inherit;font-size:16px;color:inherit;max-width:100%}
-button{cursor:pointer}
-a{text-decoration:none;color:inherit;max-width:100%}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+body{margin:0;height:100%;width:100%;max-width:100vw;overflow-x:hidden;background:linear-gradient(180deg,#FFFFFF 0%,#F9FAFC 55%,#F3F5F9 100%);color:var(--ink);font-family:'Heebo',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;font-size:16px;line-height:1.48;-webkit-text-size-adjust:100%;touch-action:pan-y;padding-top:env(safe-area-inset-top,0px)}
+button,input,select,textarea{font-family:inherit;font-size:16px;color:inherit;max-width:100%}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{text-decoration:none;color:inherit;max-width:100%;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #app{height:100%;width:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;overflow-x:hidden;background:transparent}
-#view{flex:1;min-height:0;width:100%;max-width:100%;overflow-y:auto;overflow-x:hidden;padding:22px 20px 32px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#view{flex:1;min-height:0;width:100%;max-width:100%;overflow-y:auto;overflow-x:hidden;padding:20px 18px 34px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .card,.hero,.sh,.tab-link,.opt{max-width:100%;overflow-wrap:break-word;word-wrap:break-word}
-#nav{flex:none;display:flex;gap:4px;background:rgba(255,255,255,0.96);border-top:1px solid var(--silver);box-shadow:0 -8px 24px -10px rgba(15,23,42,0.08);padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px))}
+#nav{flex:none;display:flex;gap:4px;background:rgba(255,255,255,0.97);border-top:1px solid var(--silver);box-shadow:0 -10px 26px -12px rgba(10,12,16,0.09);padding:8px 8px calc(10px + env(safe-area-inset-bottom,0px))}
 #nav button{flex:1;min-height:56px;border:1px solid transparent;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:600;border-radius:14px;transition:transform .14s ease,background .16s ease,color .16s ease,border-color .16s ease}
 #nav button:active{transform:scale(0.97)}
-#nav button.on{color:var(--ink);background:linear-gradient(180deg,#FFFFFF 0%,#ECEFF4 100%);border-color:var(--silver);box-shadow:0 4px 12px -4px rgba(15,23,42,0.12),inset 0 1px 0 #FFFFFF}
-.stack{display:flex;flex-direction:column;gap:20px}
-.stack-s{display:flex;flex-direction:column;gap:12px}
-.topbar{position:sticky;top:-22px;z-index:5;display:flex;align-items:center;justify-content:space-between;background:rgba(250,251,253,0.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);margin:-22px -20px 8px;padding:10px 14px;border-bottom:1px solid var(--silver)}
+#nav button.on{color:var(--ink);background:linear-gradient(180deg,#FFFFFF 0%,#ECEFF5 100%);border-color:var(--silver-strong);box-shadow:0 4px 12px -4px rgba(10,12,16,0.13),inset 0 1px 0 #FFFFFF}
+.stack{display:flex;flex-direction:column;gap:18px}
+.stack-s{display:flex;flex-direction:column;gap:11px}
+.topbar{position:sticky;top:-20px;z-index:6;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin:-20px -18px 8px;padding:10px 14px;border-bottom:1px solid var(--silver)}
 .topbar .lnk{display:flex;align-items:center;gap:6px;min-width:64px}
-.row{display:flex;align-items:center;gap:12px}
-.between{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.h1{margin:0;font-size:34px;line-height:1.12;font-weight:700;letter-spacing:-.5px;color:var(--ink)}
-.h2{margin:0;font-size:19px;font-weight:700;letter-spacing:-.2px;color:var(--ink)}
-.sub{color:var(--mut);font-size:16px}
-.small{color:var(--mut);font-size:14px}
-.card{background:var(--card);border:1px solid var(--silver);border-radius:22px;padding:18px;box-shadow:var(--shadow-card);transition:transform .16s ease,box-shadow .18s ease,border-color .18s ease}
-.btn{min-height:50px;padding:0 20px;border-radius:15px;border:1px solid rgba(255,255,255,0.22);background:linear-gradient(180deg,#232830 0%,#0B0D10 100%);color:var(--on);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;box-shadow:var(--shadow-btn);transition:transform .14s ease,box-shadow .16s ease,filter .16s ease}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.h1{margin:0;font-size:32px;line-height:1.12;font-weight:700;letter-spacing:-.5px;color:var(--ink)}
+.h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.2px;color:var(--ink)}
+.sub{color:var(--mut);font-size:15px}
+.small{color:var(--mut);font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--silver);border-radius:22px;padding:17px;box-shadow:var(--shadow-card);transition:transform .16s ease,box-shadow .18s ease,border-color .18s ease}
+.btn{min-height:50px;padding:0 18px;border-radius:15px;border:1px solid rgba(255,255,255,0.22);background:linear-gradient(180deg,#232830 0%,#0A0C10 100%);color:var(--on);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;box-shadow:var(--shadow-btn);transition:transform .14s ease,box-shadow .16s ease,filter .16s ease}
 .btn:active{transform:scale(0.985)}
 .btn:disabled{opacity:.42;cursor:default;box-shadow:none}
-.btn2{min-height:48px;padding:0 18px;border-radius:15px;border:1px solid var(--silver);background:linear-gradient(180deg,#FFFFFF 0%,#F6F8FB 100%);color:var(--ink);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;box-shadow:0 4px 12px -4px rgba(15,23,42,0.06),inset 0 1px 0 #FFFFFF;transition:transform .14s ease,border-color .16s ease,background .16s ease}
+.btn2{min-height:48px;padding:0 16px;border-radius:15px;border:1px solid var(--silver);background:linear-gradient(180deg,#FFFFFF 0%,#F6F8FB 100%);color:var(--ink);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;box-shadow:0 4px 12px -4px rgba(10,12,16,0.06),inset 0 1px 0 #FFFFFF;transition:transform .14s ease,border-color .16s ease,background .16s ease}
 .btn2:active{transform:scale(0.985);border-color:var(--ink)}
 .btn2.danger{color:var(--bad);border-color:rgba(179,38,30,0.34);background:linear-gradient(180deg,#FFFDFC 0%,var(--badsoft) 100%)}
-.lnk{min-height:44px;padding:0 8px;border:0;background:transparent;color:var(--ink);font-weight:700;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;transition:background .14s ease}
+.lnk{min-height:42px;padding:0 8px;border:0;background:transparent;color:var(--ink);font-weight:700;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;transition:background .14s ease}
 .lnk:active{background:var(--soft)}
-.mini{min-height:44px;min-width:58px;padding:0 12px;border-radius:13px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .14s ease,box-shadow .16s ease,border-color .16s ease}
+.mini{min-height:42px;min-width:54px;padding:0 12px;border-radius:13px;font-size:13.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;transition:transform .14s ease,box-shadow .16s ease,border-color .16s ease}
 .mini:active{transform:scale(0.97)}
-.mini.p{background:linear-gradient(180deg,#232830 0%,#0B0D10 100%);color:var(--on);border:1px solid rgba(255,255,255,0.2);box-shadow:0 6px 16px -5px rgba(11,13,16,0.32)}
-.mini.o{border:1px solid var(--silver);background:linear-gradient(180deg,#FFFFFF 0%,#F6F8FB 100%);color:var(--ink);box-shadow:0 3px 10px -4px rgba(15,23,42,0.06),inset 0 1px 0 #FFFFFF}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.mini.p{background:linear-gradient(180deg,#232830 0%,#0A0C10 100%);color:var(--on);border:1px solid rgba(255,255,255,0.2);box-shadow:0 6px 16px -5px rgba(10,12,16,0.32)}
+.mini.o{border:1px solid var(--silver);background:linear-gradient(180deg,#FFFFFF 0%,#F6F8FB 100%);color:var(--ink);box-shadow:0 3px 10px -4px rgba(10,12,16,0.06),inset 0 1px 0 #FFFFFF}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--silver);background:linear-gradient(180deg,#FFFFFF 0%,#F6F8FB 100%);font-weight:600;color:var(--ink);box-shadow:0 3px 10px -4px rgba(15,23,42,0.06),inset 0 1px 0 #FFFFFF;transition:transform .14s ease,background .16s ease,border-color .16s ease,color .16s ease}
+.chip{flex:none;min-height:42px;padding:0 15px;border-radius:21px;border:1px solid var(--silver);background:linear-gradient(180deg,#FFFFFF 0%,#F6F8FB 100%);font-weight:600;font-size:14px;color:var(--ink);box-shadow:0 3px 10px -4px rgba(10,12,16,0.06),inset 0 1px 0 #FFFFFF;transition:transform .14s ease,background .16s ease,border-color .16s ease,color .16s ease;display:inline-flex;align-items:center;gap:6px}
 .chip:active{transform:scale(0.97)}
-.chip.on{background:linear-gradient(180deg,#232830 0%,#0B0D10 100%);border-color:#0B0D10;color:#FFFFFF;box-shadow:0 6px 16px -5px rgba(11,13,16,0.32)}
-.seg{display:flex;gap:4px;background:#EEF1F6;border:1px solid var(--silver);border-radius:16px;padding:4px;box-shadow:inset 0 1px 3px rgba(15,23,42,0.05)}
+.chip.on{background:linear-gradient(180deg,#232830 0%,#0A0C10 100%);border-color:#0A0C10;color:#FFFFFF;box-shadow:0 6px 16px -5px rgba(10,12,16,0.32)}
+.seg{display:flex;gap:4px;background:#EEF1F6;border:1px solid var(--silver);border-radius:16px;padding:4px;box-shadow:inset 0 1px 3px rgba(10,12,16,0.05)}
 .seg button{flex:1;min-height:44px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--mut);font-weight:600;transition:all .16s ease}
-.seg button.on{background:#FFFFFF;color:var(--ink);border-color:var(--silver);box-shadow:0 4px 12px -3px rgba(15,23,42,0.12),inset 0 1px 0 #FFFFFF}
-.hero{background:linear-gradient(180deg,#FFFFFF 0%,#F8FAFC 100%);color:var(--ink);border:1px solid var(--silver);border-top:2.5px solid var(--ink);border-radius:26px;padding:22px 20px 20px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow-hero)}
-.hero .big{font-size:46px;line-height:1;font-weight:700;letter-spacing:-1.2px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.seg button.on{background:#FFFFFF;color:var(--ink);border-color:var(--silver);box-shadow:0 4px 12px -3px rgba(10,12,16,0.12),inset 0 1px 0 #FFFFFF}
+.hero{background:linear-gradient(180deg,#FFFFFF 0%,#F8FAFC 100%);color:var(--ink);border:1px solid var(--silver);border-top:2.5px solid var(--ink);border-radius:26px;padding:20px 18px 18px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow-hero)}
+.hero .big{font-size:44px;line-height:1;font-weight:700;letter-spacing:-1.2px;font-variant-numeric:tabular-nums;color:var(--ink)}
 .hero .hb{flex:1;min-height:48px;border-radius:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .14s ease}
 .hero .hb:active{transform:scale(0.98)}
-.hero .hb1{background:linear-gradient(180deg,#232830 0%,#0B0D10 100%);color:var(--on);border:1px solid rgba(255,255,255,0.2);box-shadow:var(--shadow-btn)}
-.hero .hb2{border:1px solid var(--silver);color:var(--ink);background:linear-gradient(180deg,#FFFFFF 0%,#F1F4F8 100%);box-shadow:0 3px 10px -4px rgba(15,23,42,0.06),inset 0 1px 0 #FFFFFF}
-.av{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#0B0D10;border:1.5px solid #FFFFFF;box-shadow:0 4px 10px -2px rgba(15,23,42,0.14)}
-.av.s{width:34px;height:34px;font-size:14px;border:2px solid #FFFFFF;margin-inline-start:-8px;box-shadow:0 3px 8px -2px rgba(15,23,42,0.16)}
-.time{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;background:#EEF2F6;border:1px solid var(--silver);padding:2px 8px;border-radius:8px;font-size:14px}
-.note{background:linear-gradient(180deg,#FFFFFF 0%,#F2F5F9 100%);border:1px solid var(--silver);border-right:3px solid var(--ink);border-radius:16px;padding:13px 16px;font-size:15px}
-.warn{background:linear-gradient(180deg,#FFF8F7 0%,var(--badsoft) 100%);color:var(--ink);border:1px solid rgba(179,38,30,0.24);border-radius:16px;padding:13px 16px;font-size:15px}
+.hero .hb1{background:linear-gradient(180deg,#232830 0%,#0A0C10 100%);color:var(--on);border:1px solid rgba(255,255,255,0.2);box-shadow:var(--shadow-btn)}
+.hero .hb2{border:1px solid var(--silver);color:var(--ink);background:linear-gradient(180deg,#FFFFFF 0%,#F1F4F8 100%);box-shadow:0 3px 10px -4px rgba(10,12,16,0.06),inset 0 1px 0 #FFFFFF}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#0A0C10;border:1.5px solid #FFFFFF;box-shadow:0 4px 10px -2px rgba(10,12,16,0.14)}
+.av.s{width:34px;height:34px;font-size:14px;border:2px solid #FFFFFF;margin-inline-start:-8px;box-shadow:0 3px 8px -2px rgba(10,12,16,0.16)}
+.time{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;background:#EEF2F6;border:1px solid var(--silver);padding:3px 9px;border-radius:9px;font-size:13.5px}
+.pill-silver{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#FFFFFF 0%,#EEF2F7 100%);border:1px solid var(--silver);color:var(--ink);padding:3px 9px;border-radius:99px;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.pill-dark{display:inline-flex;align-items:center;gap:5px;background:var(--ink);color:#FFFFFF;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.pill-ok{display:inline-flex;align-items:center;gap:5px;background:var(--oksoft);border:1px solid rgba(15,81,50,0.2);color:var(--ok);padding:3px 9px;border-radius:99px;font-size:12.5px;font-weight:600}
+.note{background:linear-gradient(180deg,#FFFFFF 0%,#F2F5F9 100%);border:1px solid var(--silver);border-right:3px solid var(--ink);border-radius:16px;padding:12px 15px;font-size:14.5px}
+.warn{background:linear-gradient(180deg,#FFF8F7 0%,var(--badsoft) 100%);color:var(--ink);border:1px solid rgba(179,38,30,0.24);border-radius:16px;padding:12px 15px;font-size:14.5px}
 .sos-banner{background:linear-gradient(180deg,#C62820 0%,var(--bad) 100%);color:#FFFFFF;border-radius:22px;padding:16px;margin-bottom:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 28px -8px rgba(179,38,30,0.35)}
 .err{color:var(--bad);font-size:14px;min-height:0}
 .tab-link{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--silver);border-radius:20px;padding:15px 16px;width:100%;text-align:start;box-shadow:var(--shadow-card);transition:transform .14s ease,box-shadow .18s ease,border-color .18s ease}
-.tab-link:active{transform:scale(0.985);border-color:rgba(11,13,16,0.32)}
-.opt{min-height:58px;border-radius:16px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--silver);background:var(--card);font-weight:500;width:100%;text-align:start;box-shadow:0 4px 12px -4px rgba(15,23,42,0.05);transition:transform .14s ease,border-color .16s ease,background .16s ease}
+.tab-link:active{transform:scale(0.985);border-color:rgba(10,12,16,0.32)}
+.opt{min-height:58px;border-radius:16px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--silver);background:var(--card);font-weight:500;width:100%;text-align:start;box-shadow:0 4px 12px -4px rgba(10,12,16,0.05);transition:transform .14s ease,border-color .16s ease,background .16s ease}
 .opt:active:not(:disabled){transform:scale(0.985)}
 .opt.ok{background:#EEF2F6;border:2px solid var(--ink)}
 .opt.no{background:var(--badsoft);border:2px solid var(--bad)}
 .opt:disabled{cursor:default}
-.bar{height:6px;border-radius:99px;background:#E5EAF2;overflow:hidden;box-shadow:inset 0 1px 2px rgba(15,23,42,0.08)}
-.bar i{display:block;height:6px;background:linear-gradient(90deg,#64748B 0%,#0B0D10 100%);transition:width .25s ease}
-.ov{position:fixed;inset:0;background:rgba(11,13,16,0.34);backdrop-filter:blur(2px);z-index:20}
-.sh{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;margin:0 auto;background:linear-gradient(180deg,#FFFFFF 0%,#FAFBFD 100%);border:1px solid var(--silver);border-bottom:0;border-radius:26px 26px 0 0;padding:20px 20px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;max-height:88%;overflow-y:auto;box-shadow:0 -14px 40px -8px rgba(11,13,16,0.18),inset 0 1px 0 #FFFFFF}
-.sh h2{margin:0 0 4px;font-size:22px;color:var(--ink)}
-.fld{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px;color:var(--ink)}
-.fld input,.fld select{min-height:52px;border-radius:14px;border:1px solid var(--silver);background:#FFFFFF;padding:0 14px;font-weight:400;box-shadow:inset 0 1px 3px rgba(15,23,42,0.04)}
-.fld input:focus,.fld select:focus{border-color:var(--ink);outline:none}
-.toast{position:fixed;left:16px;right:16px;bottom:88px;z-index:30;max-width:480px;margin:0 auto;background:linear-gradient(180deg,#181C22 0%,#0B0D10 100%);color:var(--on);border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:13px 16px;font-size:15px;box-shadow:0 12px 28px -6px rgba(11,13,16,0.28)}
+.bar{height:6px;border-radius:99px;background:#E5EAF2;overflow:hidden;box-shadow:inset 0 1px 2px rgba(10,12,16,0.08)}
+.bar i{display:block;height:6px;background:linear-gradient(90deg,#64748B 0%,#0A0C10 100%);transition:width .25s ease}
+.ov{position:fixed;inset:0;background:rgba(10,12,16,0.38);backdrop-filter:blur(3px);z-index:20}
+.sh{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;margin:0 auto;background:linear-gradient(180deg,#FFFFFF 0%,#FAFBFD 100%);border:1px solid var(--silver);border-bottom:0;border-radius:28px 28px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:13px;max-height:90%;overflow-y:auto;box-shadow:0 -16px 42px -8px rgba(10,12,16,0.22),inset 0 1px 0 #FFFFFF}
+.sh h2{margin:0 0 2px;font-size:21px;color:var(--ink)}
+.fld{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14.5px;color:var(--ink)}
+.fld input,.fld select,.fld textarea{min-height:50px;border-radius:14px;border:1px solid var(--silver);background:#FFFFFF;padding:0 14px;font-weight:400;box-shadow:inset 0 1px 3px rgba(10,12,16,0.04)}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--ink);outline:none}
+.toast{position:fixed;left:16px;right:16px;bottom:88px;z-index:30;max-width:480px;margin:0 auto;background:linear-gradient(180deg,#181C22 0%,#0A0C10 100%);color:var(--on);border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:13px 16px;font-size:15px;box-shadow:0 12px 28px -6px rgba(10,12,16,0.28)}
 .sw{width:52px;height:30px;border-radius:15px;padding:3px;display:flex;align-items:center;background:#D5DCE6;border:1px solid var(--silver);transition:background .2s ease}
 .sw.on{background:var(--ink);border-color:var(--ink);justify-content:flex-end}
-.sw i{width:24px;height:24px;border-radius:50%;background:#FFFFFF;display:block;box-shadow:0 2px 6px rgba(15,23,42,0.22)}
-.fm-pin{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#0B0D10;border:3px solid #0B0D10;box-shadow:0 6px 14px rgba(15,23,42,0.28);position:relative}
+.sw i{width:24px;height:24px;border-radius:50%;background:#FFFFFF;display:block;box-shadow:0 2px 6px rgba(10,12,16,0.22)}
+.fm-pin{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#0A0C10;border:3px solid #0A0C10;box-shadow:0 6px 14px rgba(10,12,16,0.28);position:relative}
 .fm-pin.off{border-color:#94A3B8;opacity:.78}
 .fm-dot{position:absolute;bottom:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#16A34A;border:2px solid #FFFFFF}
 .fm-card-active{border:1.5px solid var(--ink);background:linear-gradient(180deg,#FFFFFF 0%,#F3F6FB 100%);box-shadow:var(--shadow-float)}
-.poi-pin{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#FFFFFF;border:2.5px solid #FFFFFF;box-shadow:0 6px 14px rgba(15,23,42,0.32);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.poi-pin{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#FFFFFF;border:2.5px solid #FFFFFF;box-shadow:0 6px 14px rgba(10,12,16,0.32);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
 .poi-pin.on{background:#475569;transform:scale(1.12)}
 .me-pin{width:20px;height:20px;border-radius:50%;background:#16A34A;border:3px solid #FFFFFF;box-shadow:0 0 0 4px rgba(22,163,74,.25)}
-.search-bar{display:flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid var(--silver);border-radius:15px;padding:4px 12px 4px 6px;min-height:52px;box-shadow:inset 0 1px 3px rgba(15,23,42,0.04)}
-.search-bar:focus-within{border-color:var(--ink);box-shadow:0 6px 16px -6px rgba(15,23,42,0.12)}
+.search-bar{display:flex;align-items:center;gap:8px;background:#FFFFFF;border:1px solid var(--silver);border-radius:15px;padding:4px 12px 4px 6px;min-height:52px;box-shadow:inset 0 1px 3px rgba(10,12,16,0.04)}
+.search-bar:focus-within{border-color:var(--ink);box-shadow:0 6px 16px -6px rgba(10,12,16,0.12)}
 .search-bar input{flex:1;min-width:0;border:0;background:transparent;padding:8px 0;font-size:16px;outline:none}
 .search-clear{min-width:36px;min-height:36px;border:0;background:transparent;color:var(--mut);display:flex;align-items:center;justify-content:center;border-radius:10px}
 .scan-box{border:1.5px dashed rgba(100,116,139,0.55);background:linear-gradient(180deg,#FFFFFF 0%,#F2F5F9 100%);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px}
@@ -124,10 +131,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .ticket-thumb{width:100%;max-height:160px;object-fit:cover;border-radius:14px;border:1px solid var(--silver);cursor:pointer}
 .ai-badge{display:inline-flex;align-items:center;gap:5px;background:#EEF2F6;color:var(--ink);border:1px solid var(--silver);padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
 .voice-card{background:linear-gradient(180deg,#FFFFFF 0%,#F8FAFC 100%);border:1px solid var(--silver);border-radius:22px;padding:15px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:var(--shadow-card)}
-.mic-btn{width:54px;height:54px;border-radius:50%;border:1px solid rgba(255,255,255,0.45);background:linear-gradient(180deg,#232830 0%,#0B0D10 100%);color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 8px 20px -6px rgba(11,13,16,0.34);transition:transform .15s ease,background .15s ease}
+.mic-btn{width:54px;height:54px;border-radius:50%;border:1px solid rgba(255,255,255,0.45);background:linear-gradient(180deg,#232830 0%,#0A0C10 100%);color:#FFFFFF;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 8px 20px -6px rgba(10,12,16,0.34);transition:transform .15s ease,background .15s ease}
 .mic-btn:active{transform:scale(0.95)}
 .mic-btn.live{background:var(--bad);box-shadow:0 0 0 6px rgba(179,38,30,.18)}
 .siri-url{font-family:monospace;font-size:13px;background:#F8FAFC;border:1px solid var(--silver);border-radius:12px;padding:9px 11px;direction:ltr;text-align:left;overflow-x:auto;white-space:nowrap;color:var(--ink)}
+.leg-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;margin:0 12px;border-right:2px dashed rgba(100,116,139,0.45);color:var(--mut);font-size:13.5px}
+.stop-card{position:relative;border:1px solid var(--silver);border-radius:22px;padding:16px;background:#FFFFFF;box-shadow:var(--shadow-card)}
+.stop-card.anchor{border-top:2.5px solid var(--ink);background:linear-gradient(180deg,#FFFFFF 0%,#F8FAFC 100%)}
+.stop-num{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#FFFFFF;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.day-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.day-tabs::-webkit-scrollbar{display:none}
+.day-tab{flex:none;min-height:54px;min-width:92px;padding:8px 14px;border-radius:16px;border:1px solid var(--silver);background:linear-gradient(180deg,#FFFFFF 0%,#F6F8FB 100%);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;box-shadow:0 4px 10px -4px rgba(10,12,16,0.06),inset 0 1px 0 #FFFFFF;transition:all .15s ease}
+.day-tab.on{background:linear-gradient(180deg,#232830 0%,#0A0C10 100%);border-color:#0A0C10;color:#FFFFFF;box-shadow:0 8px 18px -6px rgba(10,12,16,0.34)}
+.day-tab.on .small{color:rgba(255,255,255,0.78)}
+.booking-bar{background:linear-gradient(180deg,#FFFFFF 0%,#F3F6FA 100%);border:1px solid var(--silver);border-radius:18px;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:var(--shadow-card)}
+.rec-card{background:#FFFFFF;border:1px solid var(--silver);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-card)}
 @media (prefers-reduced-motion:no-preference){.toast{animation:up .2s ease-out}@keyframes up{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}}
 </style>
 </head>
@@ -184,8 +202,8 @@ const svg = (n, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" 
 
 const COLORS = ['#E0E0E0', '#E8E4D8', '#E2E6EE', '#EEE2E0'];
 const COLOR_NAMES = ['אפור', 'חול', 'כחול בהיר', 'ורוד עדין'];
-const KINDS = [['flight', 'טיסה'], ['stay', 'לינה'], ['fun', 'אטרקציה'], ['other', 'אחר']];
-const KIND_LABEL = { flight: 'טיסה', stay: 'לינה', fun: 'אטרקציה', other: 'אחר' };
+const KINDS = [['stay', 'מלון / לינה'], ['fun', 'אטרקציה / טיול'], ['food', 'מסעדה / אוכל'], ['flight', 'טיסה'], ['other', 'אחר']];
+const KIND_LABEL = { stay: 'מלון / לינה', fun: 'אטרקציה / טיול', food: 'מסעדה / אוכל', flight: 'טיסה', other: 'אחר' };
 const CATS = [
   ['restaurants', 'מסעדות'],
   ['pizza', 'פיצה'],
@@ -196,7 +214,7 @@ const CATS = [
   ['pharmacies', 'בתי מרקחת'],
   ['parking', 'חניונים']
 ];
-const APP_VERSION = 'v1.9.8';
+const APP_VERSION = 'v2.0.1';
 const ROUND = 10;
 const QUESTION_SEC = 35;
 const LOCAL_USER_KEY = 'family_trip_uid_v1';
@@ -1827,6 +1845,11 @@ const S = {
   nearErr: '',
   nearSearched: false,
   selectedPoi: null,
+  recDayId: null,
+  recCat: 'all',
+  recResults: [],
+  recBusy: false,
+  recErr: '',
   trip: _cached?.trip || null,
   days: Array.isArray(_cached?.days) ? _cached.days : [],
   stops: Array.isArray(_cached?.stops) ? _cached.stops : [],
@@ -2232,6 +2255,468 @@ function fmtStopDist(s) {
   return `${km.toFixed(1)} ק״מ • ~${etaMin} דק׳`;
 }
 
+
+function bookingHotelUrl(hotelName, dest, checkIn, checkOut) {
+  const q = encodeURIComponent([hotelName, dest].filter(Boolean).join(' ').trim() || 'hotels');
+  let u = `https://www.booking.com/searchresults.he.html?ss=${q}`;
+  if (checkIn) u += `&checkin=${encodeURIComponent(checkIn)}`;
+  if (checkOut) u += `&checkout=${encodeURIComponent(checkOut)}`;
+  return u;
+}
+
+function getDayAnchorHotel(dayId) {
+  const stops = sortedStops(dayId);
+  const dayHotel = stops.find(s => s.kind === 'stay');
+  if (dayHotel) {
+    return {
+      title: dayHotel.title,
+      place: dayHotel.place || dayHotel.title,
+      lat: dayHotel.lat,
+      lng: dayHotel.lng,
+      bookingUrl: dayHotel.bookingUrl || S.trip?.bookingUrl || bookingHotelUrl(dayHotel.title, S.trip?.dest, S.trip?.start, S.trip?.end)
+    };
+  }
+  if (S.trip && (S.trip.hotel || S.trip.hotelPlace)) {
+    return {
+      title: S.trip.hotel || 'המלון שלנו',
+      place: S.trip.hotelPlace || S.trip.hotel,
+      lat: S.trip.hotelLat,
+      lng: S.trip.hotelLng,
+      bookingUrl: S.trip.bookingUrl || bookingHotelUrl(S.trip.hotel, S.trip.dest, S.trip.start, S.trip.end)
+    };
+  }
+  return null;
+}
+
+function estimateLegInfo(fromStop, toStop) {
+  if (!fromStop || !toStop) return null;
+  if (typeof fromStop.lat === 'number' && typeof fromStop.lng === 'number' &&
+      typeof toStop.lat === 'number' && typeof toStop.lng === 'number') {
+    const km = calcDistKm(fromStop.lat, fromStop.lng, toStop.lat, toStop.lng);
+    const roadKm = km * 1.25;
+    const mins = Math.max(3, Math.round((roadKm / 48) * 60));
+    return {
+      kmText: roadKm < 1 ? `${Math.round(roadKm * 1000)} מ׳` : `${roadKm.toFixed(1)} ק״מ`,
+      minText: mins >= 60 ? `${Math.floor(mins / 60)} שע׳ ${mins % 60} דק׳` : `~${mins} דק׳ נסיעה`,
+      mins
+    };
+  }
+  if (toStop.driveMins) {
+    return { kmText: '', minText: `~${toStop.driveMins} דק׳ נסיעה`, mins: Number(toStop.driveMins) || 0 };
+  }
+  return null;
+}
+
+function legNavUrl(fromStop, toStop, appName) {
+  const destLL = coords(toStop);
+  const destQ = encodeURIComponent(toStop.place || toStop.title || '');
+  const origLL = fromStop ? coords(fromStop) : '';
+  const origQ = fromStop ? encodeURIComponent(fromStop.place || fromStop.title || '') : '';
+  if (appName === 'waze') {
+    return destLL ? `https://waze.com/ul?ll=${destLL}&navigate=yes` : `https://waze.com/ul?q=${destQ}&navigate=yes`;
+  }
+  if (appName === 'apple') {
+    const saddr = origLL || origQ;
+    const daddr = destLL || destQ;
+    return saddr ? `https://maps.apple.com/?saddr=${saddr}&daddr=${daddr}` : `https://maps.apple.com/?daddr=${daddr}`;
+  }
+  const dest = destLL || destQ;
+  const orig = origLL || origQ;
+  return orig
+    ? `https://www.google.com/maps/dir/?api=1&origin=${orig}&destination=${dest}&travelmode=driving`
+    : `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=driving`;
+}
+
+function fullDayMultiStopGoogleUrl(dayId) {
+  const stops = sortedStops(dayId).filter(s => s.place || coords(s));
+  if (!stops.length) return '';
+  const points = stops.map(s => coords(s) || encodeURIComponent(s.place || s.title));
+  if (points.length === 1) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${points[0]}&travelmode=driving`;
+  }
+  const origin = points[0];
+  const destination = points[points.length - 1];
+  const waypoints = points.slice(1, -1).join('|');
+  return `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}${waypoints ? `&waypoints=${waypoints}` : ''}&travelmode=driving`;
+}
+
+function calcDayTotals(dayId) {
+  const stops = sortedStops(dayId);
+  let totalCost = 0;
+  let currency = '';
+  let totalVisitMins = 0;
+  let totalDriveMins = 0;
+  for (let i = 0; i < stops.length; i++) {
+    const s = stops[i];
+    const numCost = parseFloat(String(s.cost || '').replace(/[^0-9.]/g, ''));
+    if (!isNaN(numCost) && numCost > 0) {
+      totalCost += numCost;
+      if (!currency) {
+        const m = String(s.cost || '').match(/(€|\$|₪|EUR|USD|ILS|GBP|£)/i);
+        currency = m ? m[1] : '€';
+      }
+    }
+    if (s.durationMins) totalVisitMins += Number(s.durationMins) || 0;
+    if (i > 0) {
+      const leg = estimateLegInfo(stops[i - 1], s);
+      if (leg && leg.mins) totalDriveMins += leg.mins;
+    }
+  }
+  return { totalCost, currency: currency || '€', totalVisitMins, totalDriveMins, count: stops.length };
+}
+
+function buildTripDaysAndStops(startIso, endIso, numDaysVal, hotelName, hotelPlace, bookingUrl) {
+  let count = 0;
+  let baseDate = null;
+  if (startIso) {
+    const sDate = new Date(startIso + 'T12:00:00');
+    const eDate = endIso ? new Date(endIso + 'T12:00:00') : null;
+    if (!isNaN(sDate)) {
+      baseDate = sDate;
+      if (eDate && !isNaN(eDate) && eDate >= sDate) {
+        count = Math.min(30, Math.round((eDate - sDate) / 86400000) + 1);
+      } else if (numDaysVal && Number(numDaysVal) > 0) {
+        count = Math.min(30, Number(numDaysVal));
+      } else {
+        count = 1;
+      }
+    }
+  } else if (numDaysVal && Number(numDaysVal) > 0) {
+    count = Math.min(30, Number(numDaysVal));
+  }
+
+  if (count <= 0) return { days: [], stops: [] };
+
+  const outDays = [];
+  const outStops = [];
+  for (let i = 0; i < count; i++) {
+    let iso = '';
+    if (baseDate) {
+      const cur = new Date(baseDate.getTime() + i * 86400000);
+      iso = cur.toISOString().slice(0, 10);
+    }
+    const dId = newId();
+    const isFirst = i === 0;
+    const isLast = i === count - 1;
+    outDays.push({
+      id: dId,
+      num: i + 1,
+      title: `יום ${i + 1}`,
+      date: iso,
+      note: isFirst ? 'יום הגעה והתארגנות' : (isLast && count > 1) ? 'יום אחרון וחזרה' : ''
+    });
+    if (hotelName) {
+      if (!isFirst || count === 1) {
+        outStops.push({
+          id: newId(),
+          dayId: dId,
+          order: 0,
+          time: '09:00',
+          kind: 'stay',
+          title: `יציאה מ-${hotelName}`,
+          place: hotelPlace || hotelName,
+          bookingUrl: bookingUrl || '',
+          note: 'נקודת התחלה יומית מהמלון'
+        });
+      }
+      if (!isLast || count === 1) {
+        outStops.push({
+          id: newId(),
+          dayId: dId,
+          order: 99,
+          time: '20:30',
+          kind: 'stay',
+          title: `חזרה ל-${hotelName}`,
+          place: hotelPlace || hotelName,
+          bookingUrl: bookingUrl || '',
+          note: 'סיום יום ולינה במלון'
+        });
+      }
+    }
+  }
+  return { days: outDays, stops: outStops };
+}
+
+function syncExistingDaysWithTripUpdates(startIso, endIso, numDaysVal, hotelName, hotelPlace, bookingUrl) {
+  let days = [...S.days];
+  let stops = [...S.stops];
+
+  let targetCount = days.length;
+  let baseDate = null;
+  if (startIso) {
+    const sDate = new Date(startIso + 'T12:00:00');
+    const eDate = endIso ? new Date(endIso + 'T12:00:00') : null;
+    if (!isNaN(sDate)) {
+      baseDate = sDate;
+      if (eDate && !isNaN(eDate) && eDate >= sDate) {
+        targetCount = Math.min(30, Math.round((eDate - sDate) / 86400000) + 1);
+      } else if (numDaysVal && Number(numDaysVal) > 0) {
+        targetCount = Math.min(30, Number(numDaysVal));
+      }
+    }
+  } else if (numDaysVal && Number(numDaysVal) > 0) {
+    targetCount = Math.min(30, Number(numDaysVal));
+  }
+
+  // Add additional days if targetCount increased
+  while (days.length < targetCount) {
+    const idx = days.length;
+    days.push({
+      id: newId(),
+      num: idx + 1,
+      title: `יום ${idx + 1}`,
+      date: '',
+      note: ''
+    });
+  }
+
+  // Update dates on days if startIso is now provided
+  if (baseDate) {
+    days.forEach((d, idx) => {
+      const cur = new Date(baseDate.getTime() + idx * 86400000);
+      d.date = cur.toISOString().slice(0, 10);
+    });
+  }
+
+  // If hotelName was added or updated, update existing hotel anchor stops or add missing ones
+  if (hotelName) {
+    days.forEach((d, idx) => {
+      const isFirst = idx === 0;
+      const isLast = idx === days.length - 1;
+      const dayStops = stops.filter(s => s.dayId === d.id).sort((a, b) => (a.order || 0) - (b.order || 0));
+      const stayStops = dayStops.filter(s => s.kind === 'stay');
+      if (stayStops.length) {
+        stayStops.forEach(st => {
+          if (st.title.startsWith('יציאה מ-')) st.title = `יציאה מ-${hotelName}`;
+          else if (st.title.startsWith('חזרה ל-')) st.title = `חזרה ל-${hotelName}`;
+          else st.title = hotelName;
+          st.place = hotelPlace || hotelName;
+          if (bookingUrl) st.bookingUrl = bookingUrl;
+        });
+      } else {
+        if (!isFirst || days.length === 1) {
+          stops.push({
+            id: newId(),
+            dayId: d.id,
+            order: 0,
+            time: '09:00',
+            kind: 'stay',
+            title: `יציאה מ-${hotelName}`,
+            place: hotelPlace || hotelName,
+            bookingUrl: bookingUrl || '',
+            note: 'נקודת התחלה יומית מהמלון'
+          });
+        }
+        if (!isLast || days.length === 1) {
+          stops.push({
+            id: newId(),
+            dayId: d.id,
+            order: 99,
+            time: '20:30',
+            kind: 'stay',
+            title: `חזרה ל-${hotelName}`,
+            place: hotelPlace || hotelName,
+            bookingUrl: bookingUrl || '',
+            note: 'סיום יום ולינה במלון'
+          });
+        }
+      }
+    });
+  }
+
+  return { days, stops };
+}
+
+function showFactoryResetSheet() {
+  if (!isGroupAdmin()) {
+    toast('רק מנהל הקבוצה יכול לאתחל את האפליקציה');
+    return;
+  }
+  openSheet(`
+    <div class="between"><h2>אתחול אפליקציה למצב התחלתי</h2><button type="button" class="lnk" id="sh-close">${svg('x')}</button></div>
+    <div class="warn">
+      <strong>שים לב:</strong> פעולה זו תאפס את האפליקציה למצב התחלתי נקי עבור כל בני המשפחה:<br>
+      • מחיקת הטיול הנוכחי, כל הימים והתחנות במסלול<br>
+      • מחיקת הכרטיסים השמורים והתראות פעילות<br>
+      • איפוס משחק הטריוויה והניקוד ל-0<br>
+      <em>(המשתתפים הרשומים בקבוצה יישארו מחוברים כדי שלא תצטרכו להירשם מחדש)</em>
+    </div>
+    <label class="fld">הזן קוד מנהל לאישור האתחול (1967)
+      <input type="password" inputmode="numeric" id="f-factory-code" placeholder="הקלד קוד מנהל" autocomplete="off">
+    </label>
+    <button type="button" class="btn" style="background:var(--bad)" id="confirm-factory-reset">אפס והחזר למצב התחלתי עכשיו</button>
+  `);
+}
+
+async function geocodeAddressBestEffort(queryStr) {
+  const q = String(queryStr || '').trim();
+  if (!q) return null;
+  try {
+    const params = new URLSearchParams({ q, format: 'jsonv2', limit: '1' });
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
+      headers: { 'Accept-Language': 'he,en' }
+    });
+    if (!res.ok) return null;
+    const arr = await res.json();
+    if (Array.isArray(arr) && arr[0]) {
+      const lat = parseFloat(arr[0].lat);
+      const lng = parseFloat(arr[0].lon);
+      if (!isNaN(lat) && !isNaN(lng)) return { lat, lng, displayName: arr[0].display_name || q };
+    }
+  } catch (_) {}
+  return null;
+}
+
+async function fetchSmartDestinationRecs(dayId, category = 'all') {
+  S.recDayId = dayId;
+  S.recCat = category;
+  S.recBusy = true;
+  S.recErr = '';
+  S.recResults = [];
+  renderSmartRecSheet();
+
+  try {
+    const destText = [S.trip?.hotelPlace, S.trip?.hotel, S.trip?.dest].filter(Boolean).join(', ').trim();
+    let center = null;
+    if (typeof S.trip?.hotelLat === 'number' && typeof S.trip?.hotelLng === 'number') {
+      center = { lat: S.trip.hotelLat, lng: S.trip.hotelLng };
+    } else if (destText) {
+      center = await geocodeAddressBestEffort(destText);
+      if (center && S.trip) {
+        S.trip.hotelLat = center.lat;
+        S.trip.hotelLng = center.lng;
+        syncRoom({ 'trip/hotelLat': center.lat, 'trip/hotelLng': center.lng });
+      }
+    }
+    if (!center) center = getSearchCenter();
+    if (!center) {
+      S.recBusy = false;
+      S.recErr = 'לא נמצאו קואורדינטות ליעד — הגדר יעד או מלון בפרטי הטיול, או הפעל מיקום.';
+      renderSmartRecSheet();
+      return;
+    }
+
+    const radius = 15000;
+    let ql = '';
+    if (category === 'food') {
+      ql = `[out:json][timeout:12];(
+        nwr(around:${radius},${center.lat},${center.lng})["amenity"~"restaurant|cafe|ice_cream"]["name"];
+      );out center 25;`;
+    } else if (category === 'fun') {
+      ql = `[out:json][timeout:12];(
+        nwr(around:${radius},${center.lat},${center.lng})["tourism"~"attraction|viewpoint|museum|theme_park|zoo"]["name"];
+        nwr(around:${radius},${center.lat},${center.lng})["leisure"~"park|water_park"]["name"];
+      );out center 25;`;
+    } else {
+      ql = `[out:json][timeout:12];(
+        nwr(around:${radius},${center.lat},${center.lng})["tourism"~"attraction|viewpoint|museum|theme_park"]["name"];
+        nwr(around:${radius},${center.lat},${center.lng})["amenity"~"restaurant|cafe"]["name"];
+      );out center 30;`;
+    }
+
+    const res = await fetch('https://overpass-api.de/api/interpreter', {
+      method: 'POST',
+      body: 'data=' + encodeURIComponent(ql)
+    });
+    const data = res.ok ? await res.json() : { elements: [] };
+    const els = Array.isArray(data?.elements) ? data.elements : [];
+
+    const seen = new Set();
+    const mapped = [];
+    for (let i = 0; i < els.length; i++) {
+      const el = els[i];
+      const lat = typeof el.lat === 'number' ? el.lat : el.center?.lat;
+      const lng = typeof el.lon === 'number' ? el.lon : el.center?.lon;
+      if (typeof lat !== 'number' || typeof lng !== 'number') continue;
+      const tags = el.tags || {};
+      const name = tags['name:he'] || tags.name || tags['name:en'];
+      if (!name) continue;
+      const key = name.trim().toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+
+      const isFood = /^(restaurant|cafe|ice_cream|fast_food)$/.test(tags.amenity || '');
+      const kind = isFood ? 'food' : 'fun';
+      const feeTag = String(tags.fee || '').toLowerCase();
+      const charge = tags.charge || (feeTag === 'yes' ? 'בתשלום (בדוק באתר)' : feeTag === 'no' ? 'כניסה חינם' : isFood ? 'מסעדה / בית קפה' : '');
+      const durationMins = isFood ? 75 : (tags.tourism === 'theme_park' ? 240 : tags.tourism === 'museum' ? 120 : 90);
+      const km = calcDistKm(center.lat, center.lng, lat, lng);
+      const street = [tags['addr:street'], tags['addr:housenumber']].filter(Boolean).join(' ');
+      const city = tags['addr:city'] || S.trip?.dest || '';
+      const place = [name, street, city].filter(Boolean).join(', ');
+      const hours = tags.opening_hours ? `שעות: ${tags.opening_hours}` : '';
+
+      mapped.push({
+        id: `rec_${el.id || i}`,
+        title: name,
+        kind,
+        place,
+        lat,
+        lng,
+        km,
+        cost: charge,
+        durationMins,
+        note: [hours, tags.website || ''].filter(Boolean).join(' • ')
+      });
+    }
+
+    mapped.sort((a, b) => a.km - b.km);
+    S.recResults = mapped.slice(0, 20);
+    S.recBusy = false;
+    if (!S.recResults.length) {
+      S.recErr = 'לא נמצאו המלצות אוטומטיות ברדיוס זה — נסה לעדכן את שם העיר/המלון בפרטי הטיול.';
+    }
+    renderSmartRecSheet();
+  } catch (err) {
+    S.recBusy = false;
+    S.recErr = 'שגיאה בטעינת המלצות כרגע — נסה שוב בעוד רגע.';
+    renderSmartRecSheet();
+  }
+}
+
+function renderSmartRecSheet() {
+  const d = S.days.find(x => x.id === S.recDayId);
+  const dayLabel = d ? (d.title || 'יום ' + d.num) : 'ליום';
+  openSheet(`
+    <div class="between">
+      <div>
+        <h2>המלצות חכמות • ${esc(dayLabel)}</h2>
+        <div class="small">${esc(S.trip?.dest || S.trip?.hotel || 'לפי מיקום הטיול')}</div>
+      </div>
+      <button type="button" class="lnk" id="sh-close">${svg('x')}</button>
+    </div>
+    <div class="chips">
+      <button type="button" class="chip ${S.recCat === 'all' ? 'on' : ''}" data-rec-cat="all">הכול</button>
+      <button type="button" class="chip ${S.recCat === 'fun' ? 'on' : ''}" data-rec-cat="fun">אתרים ואטרקציות</button>
+      <button type="button" class="chip ${S.recCat === 'food' ? 'on' : ''}" data-rec-cat="food">מקומות לאכול</button>
+    </div>
+    ${S.recBusy ? `<div class="card stack-s" style="text-align:center;padding:24px">
+      <div class="h2">מחפש מקומות מומלצים באזור...</div>
+      <div class="small">שולף אטרקציות, מסעדות, זמנים ועלויות אמיתיות</div>
+    </div>` : S.recErr ? `<div class="warn">${esc(S.recErr)}</div>` : `<div class="stack-s">
+      ${S.recResults.map(r => `<div class="rec-card">
+        <div class="between">
+          <div style="min-width:0;flex:1">
+            <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:4px">
+              <span class="pill-dark">${esc(KIND_LABEL[r.kind] || '')}</span>
+              <span class="pill-silver">${r.km < 1 ? Math.round(r.km * 1000) + ' מ׳' : r.km.toFixed(1) + ' ק״מ'} מהמלון/מרכז</span>
+              ${r.durationMins ? `<span class="pill-silver">~${r.durationMins} דק׳ ביקור</span>` : ''}
+            </div>
+            <div class="h2" style="font-size:17px">${esc(r.title)}</div>
+            <div class="small">${esc(r.place)}</div>
+            ${r.cost ? `<div class="small" style="font-weight:600;color:var(--ink);margin-top:3px">עלות / כניסה: ${esc(r.cost)}</div>` : ''}
+            ${r.note ? `<div class="small" style="margin-top:2px">${esc(r.note)}</div>` : ''}
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" class="mini p" style="flex:1" data-add-rec="${esc(r.id)}">${svg('plus', 15)} הוסף למסלול היום</button>
+          <a class="mini o" href="https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lng}" target="_blank" rel="noopener noreferrer">מפה</a>
+        </div>
+      </div>`).join('')}
+    </div>`}
+  `);
+}
+
 const CHECKIN_PRESETS = ['ברכב', 'בגלידה', 'אוכלים', 'במלון', 'בתור', 'מטיילים'];
 
 function nextStop() {
@@ -2435,6 +2920,7 @@ function renderHome() {
   const nx = nextStop();
   const ms = Object.entries(S.members);
   const sharing = ms.filter(([id]) => S.locs[id]?.on);
+  const admin = isGroupAdmin();
 
   if (!t) {
     return `<div class="stack">
@@ -2446,32 +2932,38 @@ function renderHome() {
         ${av(S.members[S.uid])}
       </div>
       <div class="card stack">
-        <div class="h2">עדיין לא הוגדר טיול</div>
-        <div class="sub">הגדר את שם הטיול, היעד והתאריכים כדי להתחיל לבנות את המסלול.</div>
-        <button type="button" class="btn" id="open-trip-sheet">${svg('plus')} יצירת טיול חדש</button>
+        <div class="h2">עדיין לא הוגדר טיול פעיל</div>
+        <div class="sub">${admin ? 'הגדר שם טיול, יעד, תאריכים ומלון מרכזי — והאפליקציה תבנה אוטומטית לשוניות לכל הימים עם ניווט והמלצות לכל המשפחה.' : 'ממתין שמנהל הקבוצה (אריק) יגדיר את פרטי הטיול והמסלול היומי.'}</div>
+        ${admin ? `<button type="button" class="btn" id="open-trip-sheet">${svg('plus')} יצירת טיול חדש (קוד מנהל)</button>` : ''}
       </div>
     </div>`;
   }
 
   const cd = countdown(t);
+  const hotelLink = t.bookingUrl || (t.hotel ? bookingHotelUrl(t.hotel, t.dest, t.start, t.end) : '');
   return `<div class="stack">
     <div class="between">
       <div>
         <div class="small">${esc(t.dest || 'טיול משפחתי')} ${cd ? '• ' + esc(cd) : ''}</div>
         <h1 class="h1">${esc(t.title)}</h1>
       </div>
-      <button type="button" class="lnk" id="open-trip-sheet">ערוך</button>
+      ${admin ? `<button type="button" class="mini o" id="open-trip-sheet">הגדרות טיול</button>` : ''}
     </div>
 
     ${nx ? `<section class="hero" aria-label="התחנה הבאה">
       <div class="between">
-        <span style="font-size:14px;color:var(--mut)">התחנה הבאה • ${esc(nx.day.title || 'יום ' + nx.day.num)}</span>
-        <span style="font-size:14px;color:var(--mut)">${esc(KIND_LABEL[nx.stop.kind] || '')}</span>
+        <span class="pill-dark">התחנה הבאה • ${esc(nx.day.title || 'יום ' + nx.day.num)}</span>
+        <span class="pill-silver">${esc(KIND_LABEL[nx.stop.kind] || '')}</span>
       </div>
       <div>
         ${nx.stop.time ? `<div class="big">${esc(nx.stop.time)}</div>` : ''}
-        <div style="font-size:24px;font-weight:700;margin-top:6px">${esc(nx.stop.title)}</div>
-        ${nx.stop.place ? `<div style="font-size:15px;color:var(--mut);margin-top:4px">${esc(nx.stop.place)}</div>` : ''}
+        <div style="font-size:23px;font-weight:700;margin-top:6px">${esc(nx.stop.title)}</div>
+        ${nx.stop.place ? `<div class="small" style="margin-top:4px">${esc(nx.stop.place)}</div>` : ''}
+        <div class="row" style="flex-wrap:wrap;margin-top:8px;gap:6px">
+          ${fmtStopDist(nx.stop) ? `<span class="pill-silver">${esc(fmtStopDist(nx.stop))}</span>` : ''}
+          ${nx.stop.durationMins ? `<span class="pill-silver">משך ביקור: ~${esc(nx.stop.durationMins)} דק׳</span>` : ''}
+          ${nx.stop.cost ? `<span class="pill-silver">עלות: ${esc(nx.stop.cost)}</span>` : ''}
+        </div>
       </div>
       <div class="row">
         <a class="hb hb1" href="${navUrl(nx.stop, 'waze')}" target="_blank" rel="noopener noreferrer">${svg('nav', 18)} נווט ב-Waze</a>
@@ -2479,9 +2971,21 @@ function renderHome() {
       </div>
     </section>` : `<div class="card stack-s">
       <div class="h2">אין תחנות מתוכננות עדיין</div>
-      <div class="small">הוסף ימים ותחנות בלשונית המסלול.</div>
+      <div class="small">עבור ללשונית המסלול כדי לצפות בימים ולהוסיף אתרים.</div>
       <button type="button" class="btn2" data-tab="route">מעבר למסלול</button>
     </div>`}
+
+    ${t.hotel ? `<div class="booking-bar">
+      <div style="min-width:0;flex:1">
+        <div class="small">מלון / בסיס הטיול</div>
+        <div class="h2" style="font-size:16.5px">${esc(t.hotel)}</div>
+        ${t.hotelPlace && t.hotelPlace !== t.hotel ? `<div class="small">${esc(t.hotelPlace)}</div>` : ''}
+      </div>
+      <div class="row" style="gap:6px">
+        <a class="mini o" href="${navUrl({ title: t.hotel, place: t.hotelPlace || t.hotel, lat: t.hotelLat, lng: t.hotelLng }, 'waze')}" target="_blank" rel="noopener noreferrer">נווט</a>
+        <a class="mini p" href="${esc(hotelLink)}" target="_blank" rel="noopener noreferrer">Booking.com</a>
+      </div>
+    </div>` : ''}
 
     <div class="card stack-s">
       <div class="between">
@@ -2517,7 +3021,7 @@ function renderHome() {
           <div class="small">דבר לניווט, חיפוש עסקים או הפעלת מצב נהיגה</div>
         </div>
       </div>
-      <button type="button" class="mini o" id="quick-drive-mode" style="border-color:var(--silver);color:var(--ink)">${svg('bolt', 16)} מצב נהיגה</button>
+      <button type="button" class="mini o" id="quick-drive-mode">${svg('bolt', 16)} מצב נהיגה</button>
     </div>
 
     <div class="card stack-s">
@@ -2547,52 +3051,104 @@ function renderHome() {
 
 function renderRoute() {
   const ds = sortedDays();
+  const admin = isGroupAdmin();
+  if (ds.length) {
+    const iso = new Date().toISOString().slice(0, 10);
+    const todayMatch = ds.find(d => d.date === iso);
+    return renderDay(todayMatch ? todayMatch.id : ds[0].id);
+  }
   return `<div class="stack">
     <div class="between">
       <div>
         <h1 class="h1">מסלול הטיול</h1>
-        <div class="small">${ds.length} ימים • ${S.stops.length} תחנות</div>
+        <div class="small">טרם נוצרו ימי טיול</div>
       </div>
-      <button type="button" class="btn" id="add-day-btn" style="min-height:44px;padding:0 14px">${svg('plus', 18)} יום</button>
+      ${admin ? `<button type="button" class="btn" id="open-trip-sheet" style="min-height:44px;padding:0 14px">${svg('plus', 18)} הגדר טיול</button>` : ''}
     </div>
-    ${!ds.length ? `<div class="card stack-s">
-      <div class="h2">המסלול עדיין ריק</div>
-      <div class="small">לחץ על ״+ יום״ כדי להוסיף את היום הראשון בטיול.</div>
-    </div>` : `<div class="stack-s">
-      ${ds.map(d => {
-        const cnt = S.stops.filter(s => s.dayId === d.id).length;
-        return `<button type="button" class="tab-link" data-open-day="${esc(d.id)}">
-          <div>
-            <div style="font-weight:700;font-size:17px">${esc(d.title || 'יום ' + d.num)}</div>
-            <div class="small">${fmtDate(d.date)} ${d.note ? '• ' + esc(d.note) : ''}</div>
-          </div>
-          <div class="row">
-            <span class="small">${cnt} תחנות</span>
-            ${svg('chev', 18)}
-          </div>
-        </button>`;
-      }).join('')}
-    </div>`}
+    <div class="card stack">
+      <div class="h2">איך מתחילים לבנות מסלול?</div>
+      <div class="sub">${admin ? 'לחץ על ״הגדר טיול״ (נדרש קוד מנהל 1967), בחר תאריכי התחלה וסיום ומלון — וייווצרו אוטומטית לשוניות לכל הימים עם ניווט והמלצות לכל המשפחה.' : 'כאשר מנהל הקבוצה יגדיר את תאריכי הטיול, כל הימים והתחנות יופיעו כאן אוטומטית לכולם.'}</div>
+      ${admin ? `<button type="button" class="btn" id="open-trip-sheet-route">${svg('plus', 18)} הגדרת טיול חדש</button>` : ''}
+    </div>
   </div>`;
 }
 
 function renderDay(dayId) {
-  const d = S.days.find(x => x.id === dayId);
+  const ds = sortedDays();
+  const d = ds.find(x => x.id === dayId) || ds[0];
   if (!d) { S.day = null; return renderRoute(); }
-  const allStops = sortedStops(dayId);
+  S.day = d.id;
+
+  const allStops = sortedStops(d.id);
   const stops = S.filter === 'all' ? allStops : allStops.filter(s => s.kind === S.filter);
+  const totals = calcDayTotals(d.id);
+  const anchorHotel = getDayAnchorHotel(d.id);
+  const fullDayGmaps = fullDayMultiStopGoogleUrl(d.id);
+  const admin = isGroupAdmin();
+
+  const hasStartHotel = allStops.length > 0 && allStops[0].kind === 'stay';
+  const hasEndHotel = allStops.length > 1 && allStops[allStops.length - 1].kind === 'stay';
 
   return `<div class="stack">
-    <div class="topbar">
-      <button type="button" class="lnk" id="back-route">${svg('back', 18)} מסלול</button>
-      <div style="font-weight:700">${esc(d.title || 'יום ' + d.num)}</div>
-      <button type="button" class="lnk" data-edit-day="${esc(d.id)}">ערוך יום</button>
+    <div class="between">
+      <div>
+        <div class="small">${esc(S.trip?.title || 'מסלול הטיול')} • ${ds.length} ימים</div>
+        <h1 class="h1">${esc(d.title || 'יום ' + d.num)}</h1>
+      </div>
+      ${admin ? `<button type="button" class="mini o" id="add-day-btn">${svg('plus', 16)} יום</button>` : ''}
     </div>
 
-    <div>
-      <h1 class="h1">${esc(d.title || 'יום ' + d.num)}</h1>
-      <div class="sub">${fmtDate(d.date)}</div>
-      ${d.note ? `<div class="note" style="margin-top:10px">${esc(d.note)}</div>` : ''}
+    <div class="day-tabs" role="tablist" aria-label="ימי הטיול">
+      ${ds.map(dayItem => {
+        const isOn = dayItem.id === d.id;
+        const cnt = S.stops.filter(s => s.dayId === dayItem.id).length;
+        return `<button type="button" class="day-tab ${isOn ? 'on' : ''}" data-open-day="${esc(dayItem.id)}">
+          <div style="font-weight:700;font-size:15px">${esc(dayItem.title || 'יום ' + dayItem.num)}</div>
+          <div class="small" style="font-size:12px">${dayItem.date ? fmtDate(dayItem.date) : cnt + ' תחנות'}</div>
+        </button>`;
+      }).join('')}
+    </div>
+
+    <div class="card stack-s">
+      <div class="between">
+        <div>
+          <div class="h2">${esc(d.title || 'יום ' + d.num)} ${d.date ? '• ' + esc(fmtDate(d.date)) : ''}</div>
+          ${d.note ? `<div class="small" style="margin-top:2px">${esc(d.note)}</div>` : ''}
+        </div>
+        <button type="button" class="lnk" data-edit-day="${esc(d.id)}">ערוך יום</button>
+      </div>
+
+      <div class="row" style="flex-wrap:wrap;gap:6px">
+        <span class="pill-silver">${totals.count} תחנות</span>
+        ${totals.totalDriveMins > 0 ? `<span class="pill-silver">נסיעה: ~${totals.totalDriveMins >= 60 ? Math.floor(totals.totalDriveMins / 60) + ' שע׳ ' + (totals.totalDriveMins % 60) + ' דק׳' : totals.totalDriveMins + ' דק׳'}</span>` : ''}
+        ${totals.totalVisitMins > 0 ? `<span class="pill-silver">ביקורים: ~${Math.round(totals.totalVisitMins / 60 * 10) / 10} שע׳</span>` : ''}
+        ${totals.totalCost > 0 ? `<span class="pill-ok">עלות משוערת: ${totals.totalCost}${esc(totals.currency)}</span>` : ''}
+      </div>
+
+      ${fullDayGmaps ? `<a class="btn" href="${fullDayGmaps}" target="_blank" rel="noopener noreferrer">${svg('nav', 18)} פתח את כל המסלול היומי ב-Google Maps</a>` : ''}
+    </div>
+
+    ${anchorHotel ? `<div class="booking-bar">
+      <div style="min-width:0;flex:1">
+        <div class="small">עוגן לינה ליום זה</div>
+        <div style="font-weight:700;font-size:15.5px">${esc(anchorHotel.title)}</div>
+      </div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">
+        ${!hasStartHotel ? `<button type="button" class="mini o" data-anchor-start="${esc(d.id)}">+ התחל במלון</button>` : ''}
+        ${!hasEndHotel ? `<button type="button" class="mini o" data-anchor-end="${esc(d.id)}">+ סיים במלון</button>` : ''}
+        <a class="mini p" href="${esc(anchorHotel.bookingUrl)}" target="_blank" rel="noopener noreferrer">Booking.com</a>
+      </div>
+    </div>` : `<div class="booking-bar">
+      <div style="min-width:0;flex:1">
+        <div style="font-weight:700;font-size:15px">חיפוש והזמנת מלון ביעד</div>
+        <div class="small">פתח ישירות ב-Booking.com ושמור ליום</div>
+      </div>
+      <a class="mini p" href="${bookingHotelUrl(S.trip?.dest || '', '', d.date || S.trip?.start, S.trip?.end)}" target="_blank" rel="noopener noreferrer">Booking.com</a>
+    </div>`}
+
+    <div class="row">
+      <button type="button" class="btn2" style="flex:1;border-color:var(--silver-strong)" id="open-smart-recs" data-day="${esc(d.id)}">${svg('bolt', 18)} המלצות חכמות לאזור</button>
+      <button type="button" class="btn" style="flex:1" id="add-stop-btn">${svg('plus', 18)} הוסף תחנה</button>
     </div>
 
     <div class="chips" role="tablist">
@@ -2604,28 +3160,59 @@ function renderDay(dayId) {
     </div>
 
     <div class="stack-s">
-      ${!stops.length ? `<div class="card small">אין תחנות להצגה בסינון זה.</div>` : stops.map(s => `<article class="card stack-s">
-        <div class="between">
-          <div class="row">
-            ${s.time ? `<span class="time">${esc(s.time)}</span>` : ''}
-            <span class="small">${esc(KIND_LABEL[s.kind] || '')}</span>
-          </div>
-          <button type="button" class="lnk" data-edit-stop="${esc(s.id)}">ערוך</button>
-        </div>
-        <div>
-          <div class="h2">${esc(s.title)}</div>
-          ${(s.place || fmtStopDist(s)) ? `<div class="small" style="margin-top:2px">${s.place ? esc(s.place) : ''}${s.place && fmtStopDist(s) ? ' • ' : ''}${fmtStopDist(s) ? `<strong>${esc(fmtStopDist(s))}</strong>` : ''}</div>` : ''}
-          ${s.note ? `<div style="font-size:15px;margin-top:6px">${esc(s.note)}</div>` : ''}
-        </div>
-        ${(s.place || coords(s)) ? `<div class="row" style="margin-top:4px">
-          <a class="mini p" style="flex:1" href="${navUrl(s, 'waze')}" target="_blank" rel="noopener noreferrer">Waze</a>
-          <a class="mini o" style="flex:1" href="${navUrl(s, 'google')}" target="_blank" rel="noopener noreferrer">Google Maps</a>
-          <a class="mini o" href="${placeUrl(s)}" target="_blank" rel="noopener noreferrer">מפה</a>
-        </div>` : ''}
-      </article>`).join('')}
-    </div>
+      ${!stops.length ? `<div class="card stack-s">
+        <div class="h2">אין תחנות ביום זה עדיין</div>
+        <div class="small">לחץ על ״המלצות חכמות לאזור״ לקבלת אטרקציות ומסעדות מוכנות עם זמנים ועלויות, או הוסף תחנה ידנית.</div>
+      </div>` : stops.map((s, idx) => {
+        const prevStop = idx > 0 ? stops[idx - 1] : null;
+        const nextInDay = idx < stops.length - 1 ? stops[idx + 1] : null;
+        const legFromPrev = prevStop ? estimateLegInfo(prevStop, s) : null;
+        const isStay = s.kind === 'stay';
 
-    <button type="button" class="btn" id="add-stop-btn">${svg('plus', 18)} הוסף תחנה ליום</button>
+        return `${prevStop ? `<div class="leg-line">
+          <span>↓ נסיעה מתחנה ${idx}: ${legFromPrev ? `<strong>${esc(legFromPrev.minText)}</strong>${legFromPrev.kmText ? ' (' + esc(legFromPrev.kmText) + ')' : ''}` : 'מעבר לתחנה הבאה'}</span>
+          <div class="row" style="gap:6px">
+            <a class="lnk" style="min-height:32px;font-size:13px;padding:0 6px" href="${legNavUrl(prevStop, s, 'waze')}" target="_blank" rel="noopener noreferrer">Waze</a>
+            <a class="lnk" style="min-height:32px;font-size:13px;padding:0 6px" href="${legNavUrl(prevStop, s, 'google')}" target="_blank" rel="noopener noreferrer">Maps</a>
+          </div>
+        </div>` : ''}
+        <article class="stop-card ${isStay ? 'anchor' : ''} stack-s">
+          <div class="between">
+            <div class="row" style="gap:8px;flex-wrap:wrap">
+              <span class="stop-num">${idx + 1}</span>
+              ${s.time ? `<span class="time">${esc(s.time)}</span>` : ''}
+              <span class="pill-silver">${esc(KIND_LABEL[s.kind] || '')}</span>
+            </div>
+            <div class="row" style="gap:2px">
+              ${idx > 0 ? `<button type="button" class="lnk" style="min-width:34px;padding:0 4px" data-move-stop="${esc(s.id)}" data-dir="-1" aria-label="הזז למעלה">↑</button>` : ''}
+              ${idx < stops.length - 1 ? `<button type="button" class="lnk" style="min-width:34px;padding:0 4px" data-move-stop="${esc(s.id)}" data-dir="1" aria-label="הזז למטה">↓</button>` : ''}
+              <button type="button" class="lnk" data-edit-stop="${esc(s.id)}">ערוך</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="h2">${esc(s.title)}</div>
+            ${(s.place || fmtStopDist(s)) ? `<div class="small" style="margin-top:3px">${s.place ? esc(s.place) : ''}${s.place && fmtStopDist(s) ? ' • ' : ''}${fmtStopDist(s) ? `<strong>${esc(fmtStopDist(s))}</strong>` : ''}</div>` : ''}
+            <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">
+              ${s.durationMins ? `<span class="pill-silver">משך שהייה: ~${esc(s.durationMins)} דק׳</span>` : ''}
+              ${s.cost ? `<span class="pill-ok">עלות: ${esc(s.cost)}</span>` : ''}
+            </div>
+            ${s.note ? `<div style="font-size:14.5px;margin-top:7px;color:var(--ink)">${esc(s.note)}</div>` : ''}
+          </div>
+
+          <div class="row" style="margin-top:4px;flex-wrap:wrap">
+            ${(s.place || coords(s)) ? `
+              <a class="mini p" style="flex:1" href="${navUrl(s, 'waze')}" target="_blank" rel="noopener noreferrer">${svg('nav', 15)} Waze</a>
+              <a class="mini o" style="flex:1" href="${navUrl(s, 'google')}" target="_blank" rel="noopener noreferrer">Google Maps</a>
+              <a class="mini o" href="${navUrl(s, 'apple')}" target="_blank" rel="noopener noreferrer">Apple</a>
+            ` : ''}
+            ${s.bookingUrl ? `<a class="mini o" href="${esc(s.bookingUrl)}" target="_blank" rel="noopener noreferrer">Booking.com</a>` : ''}
+          </div>
+
+          ${nextInDay && (nextInDay.place || coords(nextInDay)) ? `<a class="btn2" style="min-height:42px;font-size:14px;margin-top:2px" href="${legNavUrl(s, nextInDay, 'waze')}" target="_blank" rel="noopener noreferrer">המשך לתחנה הבאה: ${esc(nextInDay.title)} ←</a>` : ''}
+        </article>`;
+      }).join('')}
+    </div>
   </div>`;
 }
 
@@ -3676,6 +4263,12 @@ function renderMore() {
         : `<button type="button" class="btn2 danger" id="sos-trigger">הפעל התראת SOS</button>`}
     </div>
 
+    ${admin ? `<div class="card stack-s" style="border-color:rgba(179,38,30,0.28)">
+      <div class="h2">אתחול אפליקציה למצב התחלתי (מנהל)</div>
+      <div class="small">מבטל את הטיול הנוכחי ומאפס את המסלול, הימים, התחנות, הכרטיסים וניקוד הטריוויה למצב נקי להתחלת טיול חדש.</div>
+      <button type="button" class="btn2 danger" id="open-factory-reset">אתחל אפליקציה למצב התחלתי (קוד מנהל)</button>
+    </div>` : ''}
+
     <div class="small" style="text-align:center;padding-top:4px">גרסת אפליקציה: <strong>${APP_VERSION}</strong></div>
   </div>`;
 }
@@ -3690,45 +4283,90 @@ function closeSheet() {
 }
 
 function showTripSheet() {
+  if (!isGroupAdmin()) {
+    toast('רק מנהל הקבוצה (אריק) יכול להגדיר או לערוך טיול');
+    return;
+  }
   const t = S.trip || {};
+  const defaultBooking = t.bookingUrl || bookingHotelUrl(t.hotel || '', t.dest || '', t.start || '', t.end || '');
   openSheet(`
-    <div class="between"><h2>פרטי הטיול</h2><button type="button" class="lnk" id="sh-close">${svg('x')}</button></div>
-    <label class="fld">שם הטיול<input id="f-t-title" value="${esc(t.title || '')}" placeholder="לדוגמה: איטליה 2026"></label>
-    <label class="fld">יעד<input id="f-t-dest" value="${esc(t.dest || '')}" placeholder="לדוגמה: אגם גארדה וונציה"></label>
+    <div class="between"><h2>${t.id ? 'עדכון פרטי טיול' : 'הגדרת טיול חדש'}</h2><button type="button" class="lnk" id="sh-close">${svg('x')}</button></div>
+    <div class="note"><strong>בנייה בשלבים בלי חסמים:</strong> אפשר למלא רק מה שכבר סגור כרגע (למשל יעד או תאריכים) ולדלג על כל השאר. כשתסגור טיסות או מלון בהמשך — תוכל להוסיף אותם כאן והמסלול יתעדכן אוטומטית.</div>
+    <label class="fld">שם הטיול (אופציונלי — יושלם אוטומטית)
+      <input id="f-t-title" value="${esc(t.title || '')}" placeholder="לדוגמה: צפון איטליה 2026">
+    </label>
+    <label class="fld">יעד מרכזי (אופציונלי — ניתן להוסיף אחר כך)
+      <input id="f-t-dest" value="${esc(t.dest || '')}" placeholder="לדוגמה: אגם גארדה, איטליה">
+    </label>
     <div class="row">
-      <label class="fld" style="flex:1">תאריך התחלה<input type="date" id="f-t-start" value="${esc(t.start || '')}"></label>
-      <label class="fld" style="flex:1">תאריך סיום<input type="date" id="f-t-end" value="${esc(t.end || '')}"></label>
+      <label class="fld" style="flex:1">תאריך התחלה (אופציונלי)<input type="date" id="f-t-start" value="${esc(t.start || '')}"></label>
+      <label class="fld" style="flex:1">תאריך סיום (אופציונלי)<input type="date" id="f-t-end" value="${esc(t.end || '')}"></label>
     </div>
-    <button type="button" class="btn" id="save-trip">שמור טיול</button>
+    <label class="fld">או מספר ימים משוער (אם עדיין אין תאריכים סופיים)
+      <input type="number" inputmode="numeric" min="1" max="30" id="f-t-numdays" value="${esc(S.days.length || '')}" placeholder="לדוגמה: 5 (אופציונלי)">
+    </label>
+    <label class="fld">שם המלון / לינה (אופציונלי — ניתן להוסיף כשתזמין)
+      <input id="f-t-hotel" value="${esc(t.hotel || '')}" placeholder="לדוגמה: Bio Agriturismo Vojon">
+    </label>
+    <label class="fld">כתובת המלון לניווט (אופציונלי)
+      <input id="f-t-hotel-place" value="${esc(t.hotelPlace || '')}" placeholder="כתובת מלאה או עיר לניווט">
+    </label>
+    <div class="fld">קישור להזמנה ב-Booking.com (אופציונלי)
+      <div class="row">
+        <input type="url" id="f-t-booking" style="flex:1" value="${esc(t.bookingUrl || '')}" placeholder="הדבק קישור מ-Booking.com או חפש">
+        <a class="mini o" id="open-booking-from-sheet" href="${esc(defaultBooking)}" target="_blank" rel="noopener noreferrer">Booking</a>
+      </div>
+    </div>
+    <label class="row" style="font-size:14.5px;font-weight:600;padding:4px 0;cursor:pointer">
+      <input type="checkbox" id="f-t-autogen" ${!S.days.length ? 'checked' : ''} style="width:20px;height:20px;accent-color:var(--ink)">
+      <span>בנה / עדכן לשוניות ימים ועוגני מלון אוטומטית</span>
+    </label>
+    <label class="fld">קוד מנהל לאישור (נדרש)
+      <input type="password" inputmode="numeric" id="f-t-admin-code" placeholder="הזן קוד מנהל (1967)" autocomplete="off">
+    </label>
+    <button type="button" class="btn" id="save-trip">שמור ועדכן טיול</button>
+    ${S.trip ? `<button type="button" class="btn2 danger" id="reset-entire-trip">איפוס טיול והחזרה למצב התחלתי (קוד מנהל)</button>` : ''}
   `);
 }
 
 function showDaySheet(dayId) {
   const d = dayId ? S.days.find(x => x.id === dayId) : null;
   const nextNum = S.days.length + 1;
+  const admin = isGroupAdmin();
   openSheet(`
     <div class="between"><h2>${d ? 'עריכת יום' : 'יום חדש'}</h2><button type="button" class="lnk" id="sh-close">${svg('x')}</button></div>
     <label class="fld">כותרת היום<input id="f-d-title" value="${esc(d?.title || 'יום ' + nextNum)}" placeholder="יום 1 • נחיתה"></label>
     <label class="fld">תאריך<input type="date" id="f-d-date" value="${esc(d?.date || '')}"></label>
     <label class="fld">הערה ליום<input id="f-d-note" value="${esc(d?.note || '')}" placeholder="דגשים מיוחדים ליום זה"></label>
     <button type="button" class="btn" id="save-day" data-id="${esc(d?.id || '')}">שמור יום</button>
-    ${d ? `<button type="button" class="btn2 danger" id="del-day" data-id="${esc(d.id)}">מחק יום</button>` : ''}
+    ${d && admin ? `<label class="fld" style="margin-top:6px">קוד מנהל למחיקת יום
+      <input type="password" inputmode="numeric" id="f-day-admin-code" placeholder="הזן קוד מנהל למחיקה" autocomplete="off">
+    </label>
+    <button type="button" class="btn2 danger" id="del-day" data-id="${esc(d.id)}">מחק יום (קוד מנהל)</button>` : ''}
   `);
 }
 
 function showStopSheet(stopId) {
   const s = stopId ? S.stops.find(x => x.id === stopId) : null;
   openSheet(`
-    <div class="between"><h2>${s ? 'עריכת תחנה' : 'תחנה חדשה'}</h2><button type="button" class="lnk" id="sh-close">${svg('x')}</button></div>
-    <label class="fld">שם התחנה<input id="f-s-title" value="${esc(s?.title || '')}" placeholder="לדוגמה: הגעה למלון"></label>
+    <div class="between"><h2>${s ? 'עריכת תחנה במסלול' : 'תחנה חדשה במסלול'}</h2><button type="button" class="lnk" id="sh-close">${svg('x')}</button></div>
+    <div class="small">מלא רק מה שידוע לך כרגע — אפשר להשאיר שעות, כתובת או עלות ריקים ולהשלים אחר כך.</div>
+    <label class="fld">שם האתר / התחנה (או השאר ריק לשימוש במיקום/סוג)
+      <input id="f-s-title" value="${esc(s?.title || '')}" placeholder="לדוגמה: טיסת הלוך / מלון / מפלי ורונה">
+    </label>
     <div class="row">
-      <label class="fld" style="flex:1">שעה<input type="time" id="f-s-time" value="${esc(s?.time || '')}"></label>
-      <label class="fld" style="flex:1">סוג
+      <label class="fld" style="flex:1">שעה (אופציונלי)<input type="time" id="f-s-time" value="${esc(s?.time || '')}"></label>
+      <label class="fld" style="flex:1">סוג תחנה
         <select id="f-s-kind">${KINDS.map(([k, l]) => `<option value="${k}" ${(s?.kind || 'fun') === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
       </label>
     </div>
-    <label class="fld">מיקום / כתובת לניווט<input id="f-s-place" value="${esc(s?.place || '')}" placeholder="שם מקום או כתובת מדויקת"></label>
-    <label class="fld">הערה<input id="f-s-note" value="${esc(s?.note || '')}" placeholder="פרטים נוספים"></label>
+    <label class="fld">כתובת / מיקום לניווט (אופציונלי)<input id="f-s-place" value="${esc(s?.place || '')}" placeholder="שם מקום או כתובת ל-Waze / Maps"></label>
+    <div class="row">
+      <label class="fld" style="flex:1">משך ביקור בדק׳ (אופציונלי)<input type="number" inputmode="numeric" id="f-s-dur" value="${esc(s?.durationMins || '')}" placeholder="90"></label>
+      <label class="fld" style="flex:1">עלות כניסה (אופציונלי)<input id="f-s-cost" value="${esc(s?.cost || '')}" placeholder="לדוגמה: 25€ / חינם"></label>
+    </div>
+    <label class="fld">קישור Booking / כרטיסים (אופציונלי)<input type="url" id="f-s-booking" value="${esc(s?.bookingUrl || '')}" placeholder="https://www.booking.com/..."></label>
+    <label class="fld">הערה והמלצות (אופציונלי)<input id="f-s-note" value="${esc(s?.note || '')}" placeholder="פרטים נוספים להשלמה בהמשך"></label>
     <button type="button" class="btn" id="save-stop" data-id="${esc(s?.id || '')}">שמור תחנה</button>
     ${s ? `<button type="button" class="btn2 danger" id="del-stop" data-id="${esc(s.id)}">מחק תחנה</button>` : ''}
   `);
@@ -3804,6 +4442,16 @@ document.addEventListener('input', e => {
     S.ob.name = e.target.value;
     const b = $('#ob-next0');
     if (b) b.disabled = !S.ob.name.trim();
+  } else if (e.target.id === 'f-t-hotel' || e.target.id === 'f-t-dest' || e.target.id === 'f-t-start' || e.target.id === 'f-t-end') {
+    const bkLink = $('#open-booking-from-sheet');
+    if (bkLink) {
+      bkLink.href = bookingHotelUrl(
+        $('#f-t-hotel')?.value || '',
+        $('#f-t-dest')?.value || '',
+        $('#f-t-start')?.value || '',
+        $('#f-t-end')?.value || ''
+      );
+    }
   } else if (e.target.id === 'near-q-input') {
     S.nearQuery = e.target.value;
     const clearBtn = $('#near-q-clear');
@@ -3960,23 +4608,246 @@ document.addEventListener('click', e => {
     return;
   }
 
-  if (el.id === 'open-trip-sheet' || el.id === 'open-trip-sheet-2') { showTripSheet(); return; }
+  if (el.id === 'open-trip-sheet' || el.id === 'open-trip-sheet-2' || el.id === 'open-trip-sheet-route') { showTripSheet(); return; }
   if (el.id === 'save-trip') {
-    const title = $('#f-t-title').value.trim();
-    if (!title) { toast('נא להזין שם לטיול'); return; }
+    if (!isGroupAdmin()) { toast('רק מנהל הקבוצה יכול לשמור הגדרות טיול'); return; }
+    const adminCode = ($('#f-t-admin-code')?.value || '').trim();
+    if (adminCode !== '1967') { toast('נדרש קוד מנהל תקין (1967) לשמירת הטיול'); return; }
+
+    const rawTitle = ($('#f-t-title')?.value || '').trim();
+    const dest = ($('#f-t-dest')?.value || '').trim();
+    const start = $('#f-t-start')?.value || '';
+    const end = $('#f-t-end')?.value || '';
+    const numDaysVal = Number($('#f-t-numdays')?.value || 0) || 0;
+    const hotel = ($('#f-t-hotel')?.value || '').trim();
+    const hotelPlace = ($('#f-t-hotel-place')?.value || '').trim() || hotel;
+    const bookingUrl = ($('#f-t-booking')?.value || '').trim() || (hotel ? bookingHotelUrl(hotel, dest, start, end) : '');
+    const autoGen = Boolean($('#f-t-autogen')?.checked);
+
+    const title = rawTitle || (dest ? `הטיול ל${dest}` : 'הטיול המשפחתי');
+
     const tripObj = {
       ...(S.trip || {}),
       id: S.trip?.id || newId(),
+      adminUid: S.uid,
       title,
-      dest: $('#f-t-dest').value.trim(),
-      start: $('#f-t-start').value,
-      end: $('#f-t-end').value
+      dest,
+      start,
+      end,
+      hotel,
+      hotelPlace,
+      bookingUrl
     };
     S.trip = tripObj;
-    syncRoom({ trip: tripObj });
+    const patch = { trip: tripObj };
+
+    if (!S.days.length) {
+      const built = buildTripDaysAndStops(start, end, numDaysVal, hotel, hotelPlace, bookingUrl);
+      if (built.days.length) {
+        S.days = built.days;
+        S.stops = built.stops;
+        S.day = built.days[0].id;
+        patch.days = S.days;
+        patch.stops = S.stops;
+      }
+    } else if (autoGen) {
+      const synced = syncExistingDaysWithTripUpdates(start, end, numDaysVal, hotel, hotelPlace, bookingUrl);
+      S.days = synced.days;
+      S.stops = synced.stops;
+      if (!S.day && S.days.length) S.day = S.days[0].id;
+      patch.days = S.days;
+      patch.stops = S.stops;
+    }
+
+    syncRoom(patch);
     closeSheet();
     draw();
-    toast('פרטי הטיול נשמרו');
+    toast(S.days.length ? `הטיול נשמר ועודכן (${S.days.length} ימי מסלול)` : 'הטיול נשמר! תוכל להוסיף ימים, מלון וכרטיסים בכל שלב');
+
+    if (hotelPlace || dest) {
+      geocodeAddressBestEffort(hotelPlace || dest).then(geo => {
+        if (geo && S.trip) {
+          S.trip.hotelLat = geo.lat;
+          S.trip.hotelLng = geo.lng;
+          const up = { 'trip/hotelLat': geo.lat, 'trip/hotelLng': geo.lng };
+          S.stops.forEach((st, idx) => {
+            if (st.kind === 'stay' && typeof st.lat !== 'number') {
+              st.lat = geo.lat;
+              st.lng = geo.lng;
+              up[`stops/${idx}/lat`] = geo.lat;
+              up[`stops/${idx}/lng`] = geo.lng;
+            }
+          });
+          syncRoom(up);
+          draw();
+        }
+      });
+    }
+    return;
+  }
+
+  if (el.id === 'reset-entire-trip' || el.id === 'open-factory-reset') {
+    showFactoryResetSheet();
+    return;
+  }
+
+  if (el.id === 'confirm-factory-reset') {
+    if (!isGroupAdmin()) { toast('רק מנהל הקבוצה יכול לאתחל את האפליקציה'); return; }
+    const adminCode = ($('#f-factory-code')?.value || '').trim();
+    if (adminCode !== '1967') { toast('קוד מנהל שגוי — נדרש קוד 1967'); return; }
+
+    stopTriviaTimers();
+    const order = Object.keys(S.members || {});
+    const zeroScores = {};
+    order.forEach(id => { zeroScores[id] = { pts: 0, ok: 0, tot: 0 }; });
+    const resetGame = {
+      status: 'lobby',
+      round: 0,
+      q: 0,
+      turnIdx: 0,
+      order,
+      activeUid: order[0] || '',
+      turnStartedAt: 0,
+      pausedSecLeft: null,
+      ans: -2,
+      advanceAt: 0,
+      lastResult: null,
+      roundPts: {}
+    };
+
+    S.trip = null;
+    S.days = [];
+    S.stops = [];
+    S.tickets = [];
+    S.day = null;
+    S.filter = 'all';
+    S.scores = zeroScores;
+    S.tvGame = resetGame;
+    S.checkins = {};
+    S.sos = {};
+    S.tab = 'home';
+
+    syncRoom({
+      trip: null,
+      days: [],
+      stops: [],
+      tickets: [],
+      scores: zeroScores,
+      triviaGame: resetGame,
+      checkins: {},
+      sos: {}
+    });
+    closeSheet();
+    draw();
+    toast('האפליקציה אותחלה למצב התחלתי נקי!');
+    return;
+  }
+
+  if (el.id === 'open-smart-recs') {
+    const dayId = el.dataset.day || S.day;
+    fetchSmartDestinationRecs(dayId, 'all');
+    return;
+  }
+  if (el.dataset.recCat) {
+    fetchSmartDestinationRecs(S.recDayId || S.day, el.dataset.recCat);
+    return;
+  }
+  if (el.dataset.addRec) {
+    const rec = (S.recResults || []).find(r => r.id === el.dataset.addRec);
+    const targetDayId = S.recDayId || S.day;
+    if (rec && targetDayId) {
+      const existing = sortedStops(targetDayId);
+      const endHotelIdx = existing.findIndex((x, i) => i > 0 && x.kind === 'stay');
+      const newStop = {
+        id: newId(),
+        dayId: targetDayId,
+        order: endHotelIdx > 0 ? endHotelIdx : existing.length,
+        time: '',
+        kind: rec.kind,
+        title: rec.title,
+        place: rec.place,
+        lat: rec.lat,
+        lng: rec.lng,
+        durationMins: rec.durationMins || 90,
+        cost: rec.cost || '',
+        note: rec.note || ''
+      };
+      S.stops.push(newStop);
+      syncRoom({ stops: S.stops });
+      toast(`נוסף למסלול: ${rec.title}`);
+      draw();
+    }
+    return;
+  }
+
+  if (el.dataset.anchorStart) {
+    const dId = el.dataset.anchorStart;
+    const h = getDayAnchorHotel(dId);
+    if (h) {
+      S.stops.unshift({
+        id: newId(),
+        dayId: dId,
+        order: 0,
+        time: '09:00',
+        kind: 'stay',
+        title: `יציאה מ-${h.title}`,
+        place: h.place,
+        lat: h.lat,
+        lng: h.lng,
+        bookingUrl: h.bookingUrl || '',
+        note: 'נקודת התחלה יומית מהמלון'
+      });
+      syncRoom({ stops: S.stops });
+      draw();
+      toast('נוספה יציאה מהמלון לתחילת היום');
+    }
+    return;
+  }
+
+  if (el.dataset.anchorEnd) {
+    const dId = el.dataset.anchorEnd;
+    const h = getDayAnchorHotel(dId);
+    if (h) {
+      S.stops.push({
+        id: newId(),
+        dayId: dId,
+        order: 99,
+        time: '20:30',
+        kind: 'stay',
+        title: `חזרה ל-${h.title}`,
+        place: h.place,
+        lat: h.lat,
+        lng: h.lng,
+        bookingUrl: h.bookingUrl || '',
+        note: 'סיום יום ולינה במלון'
+      });
+      syncRoom({ stops: S.stops });
+      draw();
+      toast('נוספה חזרה למלון בסיום היום');
+    }
+    return;
+  }
+
+  if (el.dataset.moveStop) {
+    const sId = el.dataset.moveStop;
+    const dir = Number(el.dataset.dir || 0);
+    const dayStops = sortedStops(S.day);
+    const idx = dayStops.findIndex(x => x.id === sId);
+    const swapIdx = idx + dir;
+    if (idx >= 0 && swapIdx >= 0 && swapIdx < dayStops.length) {
+      const a = dayStops[idx];
+      const b = dayStops[swapIdx];
+      const tmpTime = a.time;
+      a.time = b.time;
+      b.time = tmpTime;
+      dayStops.forEach((st, i) => {
+        if (st.id === a.id) st.order = swapIdx;
+        else if (st.id === b.id) st.order = idx;
+        else st.order = i;
+      });
+      syncRoom({ stops: S.stops });
+      draw();
+    }
     return;
   }
 
@@ -3993,7 +4864,9 @@ document.addEventListener('click', e => {
       const d = S.days.find(x => x.id === id);
       if (d) Object.assign(d, { title, date, note });
     } else {
-      S.days.push({ id: newId(), num: S.days.length + 1, title, date, note });
+      const newD = { id: newId(), num: S.days.length + 1, title, date, note };
+      S.days.push(newD);
+      S.day = newD.id;
     }
     syncRoom({ days: S.days });
     closeSheet();
@@ -4002,10 +4875,13 @@ document.addEventListener('click', e => {
     return;
   }
   if (el.id === 'del-day') {
+    if (!isGroupAdmin()) { toast('רק מנהל הקבוצה יכול למחוק יום'); return; }
+    const code = ($('#f-day-admin-code')?.value || '').trim();
+    if (code !== '1967') { toast('נדרש קוד מנהל (1967) למחיקת יום'); return; }
     const id = el.dataset.id;
     S.days = S.days.filter(x => x.id !== id);
     S.stops = S.stops.filter(x => x.dayId !== id);
-    if (S.day === id) S.day = null;
+    if (S.day === id) S.day = S.days[0]?.id || null;
     syncRoom({ days: S.days, stops: S.stops });
     closeSheet();
     draw();
@@ -4018,25 +4894,49 @@ document.addEventListener('click', e => {
   if (el.dataset.editStop) { showStopSheet(el.dataset.editStop); return; }
   if (el.id === 'save-stop') {
     const id = el.dataset.id;
-    const title = $('#f-s-title').value.trim();
-    if (!title) { toast('נא להזין שם לתחנה'); return; }
+    const kindVal = $('#f-s-kind').value;
+    const placeVal = $('#f-s-place').value.trim();
+    const title = $('#f-s-title').value.trim() || placeVal || KIND_LABEL[kindVal] || 'תחנה בטיול';
+    const place = $('#f-s-place').value.trim();
     const payload = {
       title,
       time: $('#f-s-time').value,
       kind: $('#f-s-kind').value,
-      place: $('#f-s-place').value.trim(),
+      place,
+      durationMins: Number($('#f-s-dur')?.value || 0) || 0,
+      cost: ($('#f-s-cost')?.value || '').trim(),
+      bookingUrl: ($('#f-s-booking')?.value || '').trim(),
       note: $('#f-s-note').value.trim()
     };
+    let targetStopId = id;
     if (id) {
       const s = S.stops.find(x => x.id === id);
-      if (s) Object.assign(s, payload);
+      if (s) {
+        if (s.place !== place) { delete s.lat; delete s.lng; }
+        Object.assign(s, payload);
+      }
     } else {
-      S.stops.push({ id: newId(), dayId: S.day, order: S.stops.length, ...payload });
+      targetStopId = newId();
+      S.stops.push({ id: targetStopId, dayId: S.day, order: S.stops.length, ...payload });
     }
     syncRoom({ stops: S.stops });
     closeSheet();
     draw();
-    toast('התחנה נשמרה');
+    toast('התחנה נשמרה במסלול');
+
+    if (place || title) {
+      geocodeAddressBestEffort([place, S.trip?.dest].filter(Boolean).join(', ')).then(geo => {
+        if (geo) {
+          const st = S.stops.find(x => x.id === targetStopId);
+          if (st) {
+            st.lat = geo.lat;
+            st.lng = geo.lng;
+            syncRoom({ stops: S.stops });
+            draw();
+          }
+        }
+      });
+    }
     return;
   }
   if (el.id === 'del-stop') {
@@ -4115,8 +5015,8 @@ document.addEventListener('click', e => {
   if (el.dataset.editTicket) { showTicketSheet(el.dataset.editTicket); return; }
   if (el.id === 'save-ticket') {
     const id = el.dataset.id;
-    const title = $('#f-k-title').value.trim();
-    if (!title) { toast('נא להזין כותרת לכרטיס'); return; }
+    const kindVal = $('#f-k-kind').value;
+    const title = $('#f-k-title').value.trim() || KIND_LABEL[kindVal] || 'כרטיס / הזמנה';
     const existing = id ? S.tickets.find(x => x.id === id) : null;
     const imgData = scanState.lastImgData || existing?.imgData || '';
     const payload = {
