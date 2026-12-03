@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>הטיול המשפחתי - v2.1.0</title>
+<title>הטיול המשפחתי - v2.1.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -225,7 +225,7 @@ const CATS = [
   ['pharmacies', 'בתי מרקחת'],
   ['parking', 'חניונים']
 ];
-const APP_VERSION = 'v2.1.0';
+const APP_VERSION = 'v2.1.2';
 const ROUND = 10;
 const QUESTION_SEC = 35;
 const LOCAL_USER_KEY = 'family_trip_uid_v1';
@@ -2833,8 +2833,7 @@ function showSosConfirmSheet() {
   const meLoc = S.locs[S.uid];
   const hasLoc = meLoc && typeof meLoc.lat === 'number' && typeof meLoc.lng === 'number';
   const mapsLink = hasLoc ? `https://maps.google.com/?q=${meLoc.lat.toFixed(6)},${meLoc.lng.toFixed(6)}` : '';
-  const waText = encodeURIComponent(`🚨 מצוקה! אני צריכה עזרה עכשיו.${mapsLink ? '
-המיקום המדויק שלי: ' + mapsLink : ''}`);
+  const waText = encodeURIComponent(`🚨 מצוקה! אני צריכה עזרה עכשיו.${mapsLink ? '\\nהמיקום המדויק שלי: ' + mapsLink : ''}`);
 
   openSheet(`
     <div class="between"><h2 style="color:var(--bad)">שליחת אות מצוקה (SOS)</h2><button type="button" class="lnk" id="sh-close">${svg('x')}</button></div>
