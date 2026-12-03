@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>הטיול המשפחתי - v2.1.3</title>
+<title>הטיול המשפחתי - v2.1.4</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -29,6 +29,10 @@
   --ok:#0F5132;
   --oksoft:#EBF7F0;
   --field:#CBD2DC;
+  --radius-card:22px;
+  --radius-btn:15px;
+  --radius-mini:13px;
+  --radius-sheet:28px;
   --shadow-card:0 12px 28px -10px rgba(10,12,16,0.08),0 2px 6px -1px rgba(10,12,16,0.04),inset 0 1px 0 var(--silver-hi);
   --shadow-float:0 18px 38px -12px rgba(10,12,16,0.13),0 4px 12px -2px rgba(10,12,16,0.06),inset 0 1px 0 var(--silver-hi);
   --shadow-hero:0 20px 44px -14px rgba(10,12,16,0.14),0 4px 14px -2px rgba(10,12,16,0.06),inset 0 1px 0 var(--silver-hi);
@@ -157,6 +161,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .sos-banner{animation:sosPulse 1.5s infinite}
 .batt-low{display:inline-flex;align-items:center;gap:4px;background:var(--badsoft);color:var(--bad);border:1px solid rgba(179,38,30,0.25);padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700}
 @keyframes sosPulse{0%,100%{box-shadow:0 10px 26px -6px rgba(179,38,30,0.42)}50%{box-shadow:0 0 0 6px rgba(179,38,30,0.24),0 10px 26px -6px rgba(179,38,30,0.5)}}
+.screen-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px}
+.screen-head-title{min-width:0;flex:1}
+.screen-head-actions{flex:none;display:flex;align-items:center;gap:8px}
+.member-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--silver)}
+.member-row:first-of-type{border-top:0;padding-top:2px}
+.code-box{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(180deg,#FFFFFF 0%,#F3F6FA 100%);border:1px solid var(--silver);padding:10px 14px;border-radius:14px;box-shadow:inset 0 1px 2px rgba(10,12,16,0.04)}
+.code-val{font-family:monospace;font-weight:700;font-size:17px;letter-spacing:.4px;color:var(--ink)}
+.scanner-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(180deg,#FFFFFF 0%,#F3F6FA 100%);border:1px solid var(--silver);border-radius:var(--radius-card);padding:15px 16px;box-shadow:var(--shadow-card)}
+.scanner-icon{flex:none;width:42px;height:42px;border-radius:50%;background:linear-gradient(180deg,#232830 0%,#0A0C10 100%);color:#FFFFFF;display:flex;align-items:center;justify-content:center;border:1.5px solid #FFFFFF;box-shadow:0 6px 14px -4px rgba(10,12,16,0.35)}
+.sheet-hero-box{background:linear-gradient(180deg,#FFFFFF 0%,#F3F6FA 100%);border:1px solid var(--silver);border-radius:18px;padding:14px;box-shadow:var(--shadow-card)}
+.avatar-ring{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--ink);box-shadow:0 6px 14px -4px rgba(10,12,16,0.22)}
+.avatar-ring-sm{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--ink);box-shadow:0 4px 12px -4px rgba(10,12,16,0.18)}
+.map-frame{height:300px;padding:0;overflow:hidden;z-index:1;border-radius:var(--radius-card);border:1px solid var(--silver);box-shadow:var(--shadow-float)}
+.map-frame-near{height:290px;padding:0;overflow:hidden;z-index:1;border-radius:var(--radius-card);border:1px solid var(--silver);box-shadow:var(--shadow-float)}
+.sync-footer{color:var(--mut);font-size:13px;text-align:center;padding-top:2px}
+.version-footer{color:var(--mut);font-size:13px;text-align:center;padding-top:4px}
 @media (prefers-reduced-motion:no-preference){.toast{animation:up .2s ease-out}@keyframes up{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}}
 </style>
 </head>
@@ -227,7 +247,7 @@ const CATS = [
   ['pharmacies', 'בתי מרקחת'],
   ['parking', 'חניונים']
 ];
-const APP_VERSION = 'v2.1.3';
+const APP_VERSION = 'v2.1.4';
 const ROUND = 10;
 const QUESTION_SEC = 35;
 const LOCAL_USER_KEY = 'family_trip_uid_v1';
@@ -3124,7 +3144,7 @@ function renderOnboarding() {
         </label>
         <div class="fld">תמונת פרופיל מהטלפון (אופציונלי)
           <div class="row" style="margin-top:4px">
-            ${o.photo ? `<img src="${o.photo}" alt="תמונת פרופיל" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--ink);box-shadow:0 4px 10px rgba(0,0,0,.12)">` : `<div class="av" style="width:52px;height:52px;background:${COLORS[o.color || 0]}">${esc((o.name || '?').trim().slice(0, 1))}</div>`}
+            ${o.photo ? `<img src="${o.photo}" alt="תמונת פרופיל" class="avatar-ring-sm">` : `<div class="av" style="width:52px;height:52px;background:${COLORS[o.color || 0]}">${esc((o.name || '?').trim().slice(0, 1))}</div>`}
             <button type="button" class="mini o" id="ob-pick-photo">${svg('cam', 16)} ${o.photo ? 'החלף תמונה' : 'בחר תמונה'}</button>
             ${o.photo ? `<button type="button" class="lnk" id="ob-clear-photo" style="color:var(--bad)">הסר</button>` : ''}
           </div>
@@ -3247,12 +3267,12 @@ function renderHome() {
   const cd = countdown(t);
   const hotelLink = t.bookingUrl || (t.hotel ? bookingHotelUrl(t.hotel, t.dest, t.start, t.end) : '');
   return `<div class="stack">
-    <div class="between">
-      <div>
+    <div class="screen-head">
+      <div class="screen-head-title">
         <div class="small">${esc(t.dest || 'טיול משפחתי')} ${cd ? '• ' + esc(cd) : ''}</div>
         <h1 class="h1">${esc(t.title)}</h1>
       </div>
-      ${admin ? `<button type="button" class="mini o" id="open-trip-sheet">הגדרות טיול</button>` : ''}
+      ${admin ? `<div class="screen-head-actions"><button type="button" class="mini o" id="open-trip-sheet">הגדרות טיול</button></div>` : ''}
     </div>
 
     <div class="safety-bar" aria-label="פעולות בטיחות מהירות">
@@ -3352,7 +3372,7 @@ function renderHome() {
       <button type="button" class="btn2" data-tab="trivia">טריוויה משפחתית</button>
     </div>
 
-    <div class="small" style="text-align:center">
+    <div class="sync-footer">
       ${navigator.onLine ? 'מחובר לענן' : 'מצב לא מקוון (מטמון שמור)'}
       ${lastCloudSyncAt ? ` • סנכרון אחרון: ${ago(lastCloudSyncAt)}` : ''}
     </div>
@@ -3400,12 +3420,12 @@ function renderDay(dayId) {
   const hasEndHotel = allStops.length > 1 && allStops[allStops.length - 1].kind === 'stay';
 
   return `<div class="stack">
-    <div class="between">
-      <div>
+    <div class="screen-head">
+      <div class="screen-head-title">
         <div class="small">${esc(S.trip?.title || 'מסלול הטיול')} • ${ds.length} ימים</div>
         <h1 class="h1">${esc(d.title || 'יום ' + d.num)}</h1>
       </div>
-      ${admin ? `<button type="button" class="mini o" id="add-day-btn">${svg('plus', 16)} יום</button>` : ''}
+      ${admin ? `<div class="screen-head-actions"><button type="button" class="mini o" id="add-day-btn">${svg('plus', 16)} יום</button></div>` : ''}
     </div>
 
     <div class="day-tabs" role="tablist" aria-label="ימי הטיול">
@@ -3664,12 +3684,12 @@ function renderMap() {
   const activeSearchTerm = (S.nearQuery || '').trim() || S.cat;
 
   return `<div class="stack">
-    <div class="between">
-      <div>
+    <div class="screen-head">
+      <div class="screen-head-title">
         <h1 class="h1">מצא את</h1>
         <div class="small">${S.mapMode === 'fam' ? `${liveCount} מתוך ${ms.length} בני משפחה מחוברים כרגע` : 'חיפוש עסקים ומקומות סביבך • עברית / English'}</div>
       </div>
-      ${liveCount > 0 && S.mapMode === 'fam' ? `<button type="button" class="lnk" id="fm-fit-all">הצג את כולם</button>` : ''}
+      ${liveCount > 0 && S.mapMode === 'fam' ? `<div class="screen-head-actions"><button type="button" class="lnk" id="fm-fit-all">הצג את כולם</button></div>` : ''}
     </div>
 
     <div class="seg" role="tablist">
@@ -3687,7 +3707,7 @@ function renderMap() {
       </div>
       ${S.geo ? `<div class="warn">${esc(S.geo)}</div>` : ''}
 
-      <div id="findmy-map" class="card" style="height:300px;padding:0;overflow:hidden;z-index:1"></div>
+      <div id="findmy-map" class="map-frame"></div>
 
       <div class="stack-s">
         ${ms.map(([id, m]) => {
@@ -3734,7 +3754,7 @@ function renderMap() {
         </div>
       </div>
 
-      <div id="near-map" class="card" style="height:290px;padding:0;overflow:hidden;z-index:1"></div>
+      <div id="near-map" class="map-frame-near"></div>
 
       ${S.nearErr ? `<div class="note">${esc(S.nearErr)}</div>` : ''}
 
@@ -4015,22 +4035,24 @@ function updateScanUiInSheet() {
 
 function renderTickets() {
   return `<div class="stack">
-    <div class="between">
-      <div>
+    <div class="screen-head">
+      <div class="screen-head-title">
         <h1 class="h1">כרטיסים והזמנות</h1>
         <div class="small">${S.tickets.length} פריטים שמורים</div>
       </div>
-      <div class="equal-pair">
-        <button type="button" class="btn2" id="scan-ticket-quick-btn" style="border-color:var(--acc);color:var(--acc)">${svg('cam', 18)} סרוק AI</button>
-        <button type="button" class="btn" id="add-ticket-btn">${svg('plus', 18)} הוסף</button>
+      <div class="screen-head-actions">
+        <div class="equal-pair">
+          <button type="button" class="btn2" id="scan-ticket-quick-btn">${svg('cam', 18)} סרוק AI</button>
+          <button type="button" class="btn" id="add-ticket-btn">${svg('plus', 18)} הוסף</button>
+        </div>
       </div>
     </div>
 
     <input type="file" id="ticket-camera-input" accept="image/*" style="display:none">
 
-    <div class="card between" style="background:linear-gradient(180deg,#FFFFFF 0%,#F2F5F9 100%);border-color:var(--silver)">
+    <div class="scanner-banner">
       <div class="row" style="min-width:0;flex:1">
-        <div class="av" style="background:linear-gradient(180deg,#232830 0%,#0B0D10 100%);color:#FFFFFF">${svg('scan', 20)}</div>
+        <div class="scanner-icon">${svg('scan', 20)}</div>
         <div style="min-width:0;flex:1">
           <div class="h2" style="font-size:17px">סורק כרטיסים חכם (AI Vision)</div>
           <div class="small">צלם כרטיס טיסה, אישור מלון או שובר אטרקציה — והפרטים יישלפו אוטומטית</div>
@@ -4053,8 +4075,8 @@ function renderTickets() {
         </div>
         <div class="h2">${esc(t.title)}</div>
         ${t.imgData ? `<img src="${t.imgData}" class="ticket-thumb" data-view-ticket-img="${esc(t.id)}" alt="${esc(t.title)}">` : ''}
-        ${t.code ? `<div class="between" style="background:var(--bg);padding:10px 14px;border-radius:12px">
-          <span style="font-family:monospace;font-weight:700;font-size:17px">${esc(t.code)}</span>
+        ${t.code ? `<div class="code-box">
+          <span class="code-val">${esc(t.code)}</span>
           <button type="button" class="mini o" data-copy="${esc(t.code)}">העתק</button>
         </div>` : ''}
         ${t.note ? `<div class="small">${esc(t.note)}</div>` : ''}
@@ -4514,7 +4536,7 @@ function renderMore() {
         <div class="h2">משתתפים בטיול (${ms.length})</div>
         ${admin ? '<span class="small">ניהול משתמשים</span>' : ''}
       </div>
-      ${ms.map(([id, m]) => `<div class="between" style="padding:6px 0;border-top:1px solid var(--line)">
+      ${ms.map(([id, m]) => `<div class="member-row">
         <div class="row">
           ${av(m)}
           <div>
@@ -4594,7 +4616,7 @@ function renderMore() {
       <button type="button" class="btn2 danger" id="open-factory-reset">אתחל אפליקציה למצב התחלתי (קוד מנהל)</button>
     </div>` : ''}
 
-    <div class="small" style="text-align:center;padding-top:4px">גרסת אפליקציה: <strong>${APP_VERSION}</strong></div>
+    <div class="version-footer">גרסת אפליקציה: <strong>${APP_VERSION}</strong></div>
   </div>`;
 }
 
@@ -4762,7 +4784,7 @@ function showProfileSheet() {
         <div class="row">
           <div id="prof-photo-preview">
             ${draftProfilePhoto
-              ? `<img src="${draftProfilePhoto}" alt="תמונת פרופיל" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.14)">`
+              ? `<img src="${draftProfilePhoto}" alt="תמונת פרופיל" class="avatar-ring">`
               : `<div class="av" style="width:56px;height:56px;font-size:20px;background:${COLORS[me.color || 0]}">${esc((me.name || '?').trim().slice(0, 1))}</div>`}
           </div>
           <div>
@@ -4792,7 +4814,7 @@ function updateProfilePhotoPreviewInSheet() {
   const curName = ($('#f-p-name')?.value || me.name || '?').trim();
   if (box) {
     box.innerHTML = draftProfilePhoto
-      ? `<img src="${draftProfilePhoto}" alt="תמונת פרופיל" style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.14)">`
+      ? `<img src="${draftProfilePhoto}" alt="תמונת פרופיל" class="avatar-ring">`
       : `<div class="av" style="width:56px;height:56px;font-size:20px;background:${COLORS[colIdx] || COLORS[0]}">${esc(curName.slice(0, 1) || '?')}</div>`;
   }
 }
