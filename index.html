@@ -3595,6 +3595,7 @@ function initFindMyMap() {
       S.selectedMember = id;
       S.userPickedMember = true;
       marker.openPopup();
+      draw();
     });
     findMyMarkers[id] = marker;
     bounds.push([l.lat, l.lng]);
@@ -3720,7 +3721,7 @@ function renderMap() {
           const has = l && typeof l.lat === 'number' && typeof l.lng === 'number';
           const isLive = Boolean(has && l.on);
           const dist = has && id !== S.uid ? fmtDistFromMe(l) : '';
-          const isSel = S.selectedMember === id;
+          const isSel = S.selectedMember === id && S.userPickedMember;
           return `<div class="card stack-s ${isSel ? 'fm-card-active' : ''}" data-focus-member="${esc(id)}" style="cursor:${has ? 'pointer' : 'default'}">
             <div class="between">
               <div class="row">
@@ -3734,9 +3735,9 @@ function renderMap() {
                   </div>
                 </div>
               </div>
-              ${has ? `<span class="lnk" style="font-size:13px">אתר במפה</span>` : ''}
+              ${has ? `<span class="lnk" style="font-size:13px">${isSel ? 'נבחר' : 'אתר במפה'}</span>` : ''}
             </div>
-            ${has && id !== S.uid ? `<div class="row">
+            ${has && id !== S.uid && isSel ? `<div class="row">
               <a class="mini p" style="flex:1" href="https://waze.com/ul?ll=${l.lat},${l.lng}&navigate=yes" target="_blank" rel="noopener noreferrer">${svg('nav', 15)} נווט ב-Waze</a>
               <a class="mini o" style="flex:1" href="https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}" target="_blank" rel="noopener noreferrer">Google Maps</a>
               <a class="mini o" href="https://maps.apple.com/?daddr=${l.lat},${l.lng}" target="_blank" rel="noopener noreferrer">Apple</a>
