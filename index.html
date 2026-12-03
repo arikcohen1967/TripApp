@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>הטיול המשפחתי - v2.1.6</title>
+<title>הטיול המשפחתי - v2.1.9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -63,7 +63,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.2px;color:var(--ink)}
 .sub{color:var(--mut);font-size:15px}
 .small{color:var(--mut);font-size:13.5px}
-.card{background:var(--card);border:1px solid var(--silver);border-radius:22px;padding:17px;box-shadow:var(--shadow-card);transition:transform .16s ease,box-shadow .18s ease,border-color .18s ease}
+.card{background:#FFFFFF;border:1px solid rgba(148,163,184,0.42);border-radius:22px;padding:17px;box-shadow:0 14px 30px -12px rgba(10,12,16,0.09),0 3px 8px -2px rgba(10,12,16,0.04),inset 0 1px 0 rgba(255,255,255,0.98);transition:transform .16s ease,box-shadow .18s ease,border-color .18s ease}
 .btn{min-height:50px;padding:0 18px;border-radius:15px;border:1px solid rgba(255,255,255,0.22);background:linear-gradient(180deg,#232830 0%,#0A0C10 100%);color:var(--on);font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;box-shadow:var(--shadow-btn);transition:transform .14s ease,box-shadow .16s ease,filter .16s ease}
 .btn:active{transform:scale(0.985)}
 .btn:disabled{opacity:.42;cursor:default;box-shadow:none}
@@ -2877,7 +2877,6 @@ function activateSosEmergency(customNote = '') {
   toast('אות מצוקה (SOS) נשלח מיד עם מיקום GPS מדויק!');
 }
 
-  if (e.target.id === 'refresh-geo-emerg') { resolveGeoEmergencyNumbers(true); return; }
 function showSosConfirmSheet() {
   const adminEntry = Object.entries(S.members || {}).find(([, m]) => isEricName(m?.name));
   const adminName = adminEntry ? adminEntry[1].name : 'אבא / מנהל הקבוצה';
@@ -5308,6 +5307,7 @@ document.addEventListener('submit', e => {
 });
 
 document.addEventListener('click', e => {
+  if (e.target.id === 'refresh-geo-emerg') { resolveGeoEmergencyNumbers(true); return; }
   const focusPoi = e.target.closest('[data-focus-poi]');
   if (focusPoi && !e.target.closest('a, button')) {
     const pid = focusPoi.dataset.focusPoi;
@@ -6629,6 +6629,21 @@ function showSiriSetupSheet() {
     </div>
   `);
 }
+
+
+window.addEventListener('error', ev => {
+  try {
+    const v = document.getElementById('view');
+    if (v && !v.innerHTML.trim()) {
+      v.innerHTML = `<div class="card stack">
+        <div class="h2">אירעה שגיאת תצוגה</div>
+        <div class="small">${esc(ev?.message || 'שגיאה לא צפויה')}</div>
+        <button type="button" class="btn" onclick="location.reload()">רענן אפליקציה</button>
+      </div>`;
+    }
+  } catch (_) {}
+});
+window.addEventListener('unhandledrejection', () => {});
 
 render();
 </script>
