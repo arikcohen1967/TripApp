@@ -203,18 +203,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <div id="toastbox"></div>
 
 <script type="module">
-let initializeApp = () => ({}), getDatabase = () => ({}), ref = () => ({}), onValue = () => {}, update = () => Promise.resolve();
-if (!window.__TRIPAPP_LOCAL_ONLY__ && window.location.protocol !== 'file:' && navigator.onLine) {
-  try {
-    const fbApp = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js");
-    const fbDb = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js");
-    initializeApp = fbApp.initializeApp;
-    getDatabase = fbDb.getDatabase;
-    ref = fbDb.ref;
-    onValue = fbDb.onValue;
-    update = fbDb.update;
-  } catch (e) {}
-}
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDummyKeyForTripApp5ebce",
