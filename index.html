@@ -1986,7 +1986,7 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 
 const normalizeArr = val => Array.isArray(val) ? val : (val && typeof val === 'object' ? Object.values(val) : []);
 
-if (IS_STANDALONE_LOCAL || !navigator.onLine) {
+if (IS_STANDALONE_LOCAL) {
   S.loaded = true;
 }
 
@@ -2045,12 +2045,8 @@ onValue(ROOM_REF, snap => {
 
 function syncRoom(patch) {
   saveOfflineCache();
-  if (IS_STANDALONE_LOCAL) {
-    return Promise.resolve();
-  }
-  return update(ROOM_REF, patch).catch(() => {
-    // Saved locally in cache even when offline or disconnected
-  });
+  if (IS_STANDALONE_LOCAL) return Promise.resolve();
+  return update(ROOM_REF, patch).catch(() => {});
 }
 
 function fmtLogDateTime(ts) {
@@ -2091,12 +2087,8 @@ function setUserStatusAndLog(statusText, sourceLabel = '', extra = {}) {
   const nextVal = { status: clean, at: now, ...extra };
   S.checkins[S.uid] = nextVal;
   const logEntry = recordStatusEvent(clean, sourceLabel, S.uid, extra);
-  const patch = {
-    [`checkins/${S.uid}`]: nextVal
-  };
-  if (logEntry) {
-    patch[`statusLog/${logEntry.id}`] = logEntry;
-  }
+  const patch = { [`checkins/${S.uid}`]: nextVal };
+  if (logEntry) patch[`statusLog/${logEntry.id}`] = logEntry;
   syncRoom(patch);
 }
 
@@ -2966,10 +2958,7 @@ function activateSosEmergency(customNote = '') {
   }
 
   const sosLog = recordStatusEvent(customNote ? `🚨 אות מצוקה (SOS): ${customNote}` : '🚨 הפעלת אות מצוקה (SOS)', 'חירום SOS', S.uid, { name: meName });
-  syncRoom({
-    [`sos/${S.uid}`]: sosObj,
-    ...(sosLog ? { [`statusLog/${sosLog.id}`]: sosLog } : {})
-  });
+  syncRoom({ [`sos/${S.uid}`]: sosObj, ...(sosLog ? { [`statusLog/${sosLog.id}`]: sosLog } : {}) });
   draw();
   toast('אות מצוקה (SOS) נשלח מיד עם מיקום GPS מדויק!');
 }
@@ -3192,11 +3181,7 @@ function startLocWatch(silent) {
   };
   navigator.geolocation.getCurrentPosition(p => {
     pushLoc(p);
-    if (!silent) {
-      const locLog = recordStatusEvent('הפעיל שיתוף מיקום חי', 'מיקום חי', S.uid);
-      if (locLog) syncRoom({ [`statusLog/${locLog.id}`]: locLog });
-      toast('המיקום שלך משותף עם המשפחה');
-    }
+    if (!silent) toast('המיקום שלך משותף עם המשפחה');
   }, onErr, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
   watchId = navigator.geolocation.watchPosition(pushLoc, onErr, { enableHighAccuracy: false, maximumAge: 15000, timeout: 15000 });
 }
@@ -3206,11 +3191,7 @@ function stopLocWatch() {
   S.geo = '';
   const offData = { ...(S.locs[S.uid] || {}), on: false };
   S.locs[S.uid] = offData;
-  const stopLocLog = recordStatusEvent('הפסיק שיתוף מיקום', 'מיקום חי', S.uid);
-  syncRoom({
-    [`locs/${S.uid}`]: offData,
-    ...(stopLocLog ? { [`statusLog/${stopLocLog.id}`]: stopLocLog } : {})
-  });
+  syncRoom({ [`locs/${S.uid}`]: offData });
   draw();
   toast('שיתוף המיקום הופסק');
 }
@@ -3394,20 +3375,8 @@ function renderHome() {
 
       <div class="card stack">
         <div class="h2">עדיין לא הוגדר טיול פעיל</div>
-        ${admin ? `<button type="button" class="btn" id="open-trip-sheet">${svg('plus')} יצירת טיול חדש (קוד מנהל)</button>` : '<div class="small">ממתין שמנהל הקבוצה יגדיר טיול.</div>'}
-      </div>
-
-      <div class="card stack-s">
-        <div class="between">
-          <div class="h2">צ׳ק-אין ויומן סטטוסים</div>
-          <button type="button" class="mini o" id="open-status-log">${svg('clock', 15)} יומן (${S.statusLog.length})</button>
-        </div>
-        <div class="chips">
-          ${CHECKIN_PRESETS.map(lbl => {
-            const curSt = S.checkins[S.uid]?.status === lbl;
-            return `<button type="button" class="chip ${curSt ? 'on' : ''}" data-checkin="${esc(lbl)}">${esc(lbl)}</button>`;
-          }).join('')}
-        </div>
+        <div class="sub">${admin ? 'הגדר שם טיול, יעד, תאריכים ומלון מרכזי — והאפליקציה תבנה אוטומטית לשוניות לכל הימים עם ניווט והמלצות לכל המשפחה.' : 'ממתין שמנהל הקבוצה (אריק) יגדיר את פרטי הטיול והמסלול היומי.'}</div>
+        ${admin ? `<button type="button" class="btn" id="open-trip-sheet">${svg('plus')} יצירת טיול חדש (קוד מנהל)</button>` : ''}
       </div>
     </div>`;
   }
@@ -3498,7 +3467,8 @@ function renderHome() {
       <div class="row" style="min-width:0;flex:1">
         <button type="button" class="mic-btn" id="open-voice-copilot" aria-label="עוזר נסיעה קולי">${svg('mic', 22)}</button>
         <div style="min-width:0;flex:1">
-          <div class="h2" style="font-size:17px">עוזר קולי ו-Siri</div>
+          <div class="h2" style="font-size:17px">עוזר קולי וחיבור ל-Siri</div>
+          <div class="small">דבר לניווט, חיפוש עסקים או הפעלת מצב נהיגה</div>
         </div>
       </div>
       <button type="button" class="mini o" id="quick-drive-mode">${svg('bolt', 16)} מצב נהיגה</button>
@@ -3518,7 +3488,6 @@ function renderHome() {
           return `<button type="button" class="chip ${curSt ? 'on' : ''}" data-checkin="${esc(lbl)}">${esc(lbl)}</button>`;
         }).join('')}
       </div>
-      ${S.statusLog.length ? `<div class="small" style="border-top:1px solid var(--silver);padding-top:7px">אחרון ביומן: <strong>${esc(S.statusLog[0].userName)}</strong> — ${esc(S.statusLog[0].status)} (${esc(fmtLogDateTime(S.statusLog[0].at))})</div>` : ''}
     </div>
 
     <div class="equal-pair">
@@ -3527,8 +3496,8 @@ function renderHome() {
     </div>
 
     <div class="sync-footer">
-      ${IS_STANDALONE_LOCAL ? 'מצב מקומי עצמאי (ללא שרת חיצוני)' : (navigator.onLine ? 'מחובר לענן' : 'מצב לא מקוון (מטמון שמור)')}
-      ${!IS_STANDALONE_LOCAL && lastCloudSyncAt ? ` • סנכרון אחרון: ${ago(lastCloudSyncAt)}` : ''}
+      ${navigator.onLine ? 'מחובר לענן' : 'מצב לא מקוון (מטמון שמור)'}
+      ${lastCloudSyncAt ? ` • סנכרון אחרון: ${ago(lastCloudSyncAt)}` : ''}
     </div>
   </div>`;
 }
@@ -3547,14 +3516,12 @@ function renderRoute() {
         <h1 class="h1">מסלול הטיול</h1>
         <div class="small">טרם נוצרו ימי טיול</div>
       </div>
-      <div class="row" style="gap:8px">
-        <button type="button" class="help-pill" data-help="route">${svg('help', 16)} עזרה</button>
-        ${admin ? `<button type="button" class="btn" id="open-trip-sheet" style="min-height:44px;padding:0 14px">${svg('plus', 18)} הגדר טיול</button>` : ''}
-      </div>
+      ${admin ? `<button type="button" class="btn" id="open-trip-sheet" style="min-height:44px;padding:0 14px">${svg('plus', 18)} הגדר טיול</button>` : ''}
     </div>
     <div class="card stack">
-      <div class="h2">אין ימים מוגדרים עדיין</div>
-      ${admin ? `<button type="button" class="btn" id="open-trip-sheet-route">${svg('plus', 18)} הגדרת טיול חדש</button>` : '<div class="small">ממתין להגדרת ימים על ידי מנהל הקבוצה.</div>'}
+      <div class="h2">איך מתחילים לבנות מסלול?</div>
+      <div class="sub">${admin ? 'לחץ על ״הגדר טיול״ (נדרש קוד מנהל 1967), בחר תאריכי התחלה וסיום ומלון — וייווצרו אוטומטית לשוניות לכל הימים עם ניווט והמלצות לכל המשפחה.' : 'כאשר מנהל הקבוצה יגדיר את תאריכי הטיול, כל הימים והתחנות יופיעו כאן אוטומטית לכולם.'}</div>
+      ${admin ? `<button type="button" class="btn" id="open-trip-sheet-route">${svg('plus', 18)} הגדרת טיול חדש</button>` : ''}
     </div>
   </div>`;
 }
@@ -3651,6 +3618,7 @@ function renderDay(dayId) {
     <div class="stack-s">
       ${!stops.length ? `<div class="card stack-s">
         <div class="h2">אין תחנות ביום זה עדיין</div>
+        <div class="small">לחץ על ״המלצות חכמות לאזור״ לקבלת אטרקציות ומסעדות מוכנות עם זמנים ועלויות, או הוסף תחנה ידנית.</div>
       </div>` : stops.map((s, idx) => {
         const prevStop = idx > 0 ? stops[idx - 1] : null;
         const nextInDay = idx < stops.length - 1 ? stops[idx + 1] : null;
@@ -4300,7 +4268,8 @@ function renderMap() {
       </div>
     </div>` : `<div class="stack">
       <div class="card stack-s">
-        <div class="h2">חיפוש עסקים ומקומות בסביבה</div>
+        <div class="h2">חפש כל עסק או מקום בסביבה</div>
+        <div class="small">הקלד בעברית או באנגלית (לדוגמה: פיצה, מסעדה, מוסך, בית מרקחת, pizza, garage)</div>
         <form id="near-search-form" class="search-bar">
           <span style="color:var(--mut);display:flex">${svg('search', 20)}</span>
           <input id="near-q-input" dir="auto" value="${esc(S.nearQuery)}" placeholder="מה לחפש? פיצה, מוסך, סופר, pizza..." autocomplete="off" enterkeyhint="search">
@@ -4347,7 +4316,8 @@ function renderMap() {
       </div>` : ''}
 
       <div class="card stack-s">
-        <div class="h2">חיפוש עבור ״${esc(activeSearchTerm)}״ במפות חיצוניות</div>
+        <div class="h2">פתח חיפוש ישיר באפליקציית מפות</div>
+        <div class="small">חיפוש מהיר עבור <strong>״${esc(activeSearchTerm)}״</strong> ${myOn ? 'סביב המיקום הנוכחי שלך' : '(מומלץ להפעיל שיתוף מיקום)'}</div>
         <div class="stack-s">
           <a class="btn" href="${nearUrl(activeSearchTerm, 'google')}" target="_blank" rel="noopener noreferrer">${svg('nav', 18)} פתח ב-Google Maps</a>
           <div class="row">
@@ -4360,8 +4330,8 @@ function renderMap() {
 
     <div class="map-safety-card" aria-label="סטטוס בטיחות והגעה">
       <div class="between">
-        <div class="small" style="font-weight:600;color:var(--ink)">${S.checkins[S.uid]?.status ? `סטטוס נוכחי: ${esc(S.checkins[S.uid].status)}` : 'דיווח בטיחות והגעה'}</div>
-        <button type="button" class="mini o" style="min-height:34px;padding:0 10px" id="open-status-log">${svg('clock', 14)} יומן סטטוסים</button>
+        <div class="small" style="font-weight:600;color:var(--ink)">${S.checkins[S.uid]?.status ? `סטטוס נוכחי: ${esc(S.checkins[S.uid].status)}` : 'עדכון הגעה מהיר למשפחה'}</div>
+        <span class="pill-silver">GPS</span>
       </div>
       <div class="safety-bar">
         <button type="button" class="safe-ok-btn" id="safe-arrival-btn">${svg('shield', 19)} הגעתי בשלום</button>
@@ -4614,7 +4584,6 @@ function renderTickets() {
         <button type="button" class="help-pill" data-help="tickets">${svg('help', 16)} עזרה</button>
       </div>
     </div>
-
     <div class="equal-pair">
       <button type="button" class="btn2" id="scan-ticket-quick-btn">${svg('cam', 18)} סרוק AI</button>
       <button type="button" class="btn" id="add-ticket-btn">${svg('plus', 18)} הוסף כרטיס</button>
@@ -4626,7 +4595,8 @@ function renderTickets() {
       <div class="row" style="min-width:0;flex:1">
         <div class="scanner-icon">${svg('scan', 20)}</div>
         <div style="min-width:0;flex:1">
-          <div class="h2" style="font-size:17px">סורק כרטיסים חכם (AI)</div>
+          <div class="h2" style="font-size:17px">סורק כרטיסים חכם (AI Vision)</div>
+          <div class="small">צלם כרטיס טיסה, אישור מלון או שובר אטרקציה — והפרטים יישלפו אוטומטית</div>
         </div>
       </div>
       <button type="button" class="mini p" id="scan-ticket-card-btn">צלם / העלה</button>
@@ -4634,6 +4604,7 @@ function renderTickets() {
 
     ${!S.tickets.length ? `<div class="card stack-s">
       <div class="h2">אין כרטיסים שמורים</div>
+      <div class="small">שמור כאן מספרי טיסות, אישורי מלון, השכרת רכב וכרטיסים לאטרקציות — ידנית או בסריקת מצלמה.</div>
     </div>` : `<div class="stack-s">
       ${S.tickets.map(t => `<article class="card stack-s">
         <div class="between">
@@ -5061,9 +5032,11 @@ function renderTrivia() {
     </div>
     <div>
       <h1 class="h1">טריוויה משפחתית</h1>
+      <div class="sub">תחרות תורות חיה • 35 שניות לשאלה • ניסיון אחד לכל תור</div>
     </div>
     <div class="card stack">
       <div class="h2">משחק תורות קבוצתי (${board.length} משתתפים)</div>
+      <div class="small">מאגר של ${TQ.length.toLocaleString()} שאלות! כל תשובה (נכונה או שגויה) מעבירה את התור לשחקן הבא.</div>
       <button type="button" class="btn" id="tv-start">התחל משחק משותף</button>
     </div>
     <div class="card stack-s">
@@ -5096,7 +5069,7 @@ function renderMore() {
         ${av(me)}
         <div>
           <div class="h2">${esc(me.name)} ${admin ? '<span class="small">• מנהל קבוצה</span>' : ''}</div>
-          <div class="small">${IS_STANDALONE_LOCAL ? 'גרסה מקומית עצמאית במכשיר' : 'מחובר לענן בזמן אמת'}</div>
+          <div class="small">מחובר לענן בזמן אמת • פרופיל יחיד למכשיר</div>
         </div>
       </div>
       <button type="button" class="lnk" id="edit-profile">ערוך פרופיל</button>
@@ -5105,6 +5078,7 @@ function renderMore() {
     <div class="card stack-s">
       <div class="between">
         <div class="h2">משתתפים בטיול (${ms.length})</div>
+        ${admin ? '<span class="small">ניהול משתמשים</span>' : ''}
       </div>
       ${ms.map(([id, m]) => `<div class="member-row">
         <div class="row">
@@ -5122,31 +5096,35 @@ function renderMore() {
       <button type="button" class="tab-link" id="open-status-log">
         <div>
           <div style="font-weight:700">יומן סטטוסים קבוע (${S.statusLog.length})</div>
-          <div class="small">היסטוריית דיווחים מלאה לפי תאריך, שעה ומשתמש — נשמר לתמיד</div>
+          <div class="small">נשמר לתמיד לפי תאריך, שעה ומשתמש</div>
         </div>
         ${svg('chev', 18)}
       </button>
       <button type="button" class="tab-link" id="open-emergency-card">
         <div>
-          <div style="font-weight:700">כרטיס בטיחות וחירום</div>
+          <div style="font-weight:700">כרטיס בטיחות וחירום (זמין גם אופליין)</div>
+          <div class="small">טלפון חירום, כתובת מלון להצגה, מוקד מקומי ומידע רפואי</div>
         </div>
         ${svg('chev', 18)}
       </button>
       ${admin ? `<button type="button" class="tab-link" id="open-safe-zone">
         <div>
           <div style="font-weight:700">אזור ביטחון (Safe Zone) ${S.safeZone?.active ? '• פעיל' : ''}</div>
+          <div class="small">התראה אוטומטית אם מישהי מתרחקת מטווח המלון או הקניון</div>
         </div>
         ${svg('chev', 18)}
       </button>` : ''}
       <button type="button" class="tab-link" id="open-siri-setup">
         <div>
           <div style="font-weight:700">חיבור ל-Siri ואוטומציות אייפון</div>
+          <div class="small">מצב נהיגה אוטומטי, פקודות קוליות וסיכום בוקר</div>
         </div>
         ${svg('chev', 18)}
       </button>
       <button type="button" class="tab-link" data-tab="trivia">
         <div>
           <div style="font-weight:700">טריוויה משפחתית</div>
+          <div class="small">משחק שאלות קצר לנסיעות</div>
         </div>
         ${svg('chev', 18)}
       </button>
@@ -5161,12 +5139,13 @@ function renderMore() {
 
     <div class="card stack-s" style="border-top:2.5px solid var(--ink)">
       <div class="h2">גרסה מקומית עצמאית למחשב ולטלפון</div>
-      <div class="small">שומר קובץ אפליקציה מלא (HTML) עם כל הנתונים שלך שעובד 100% מקומית ללא חיבור לשרת, GitHub או Vercel.</div>
+      <div class="small">שומר קובץ אפליקציה מלא (.html) שעובד גם ללא חיבור לשרת, GitHub או Vercel.</div>
       <button type="button" class="btn" id="download-standalone-html">הורד גרסה מקומית למכשיר (.html)</button>
     </div>
 
     <div class="card stack-s">
-      <div class="h2">גיבוי ושחזור נתונים (JSON)</div>
+      <div class="h2">גיבוי ושחזור נתונים</div>
+      <div class="small">שמור עותק מלא של המסלול, הכרטיסים, המשתתפים והניקוד לטלפון, או טען קובץ גיבוי שמור.</div>
       <div class="equal-pair">
         <button type="button" class="btn2" id="backup-download">הורד גיבוי</button>
         <button type="button" class="btn2" id="backup-restore-btn">שחזר גיבוי</button>
@@ -5176,6 +5155,7 @@ function renderMore() {
 
     <div class="card stack-s">
       <div class="h2">חירום (SOS)</div>
+      <div class="small">שולח התראה בולטת לכל בני המשפחה עם המיקום האחרון שלך.</div>
       ${mySos ? `<button type="button" class="btn2 danger" data-sos-clear="${esc(S.uid)}">בטל התראת SOS פעילה</button>`
         : S.sosAsk ? `<div class="stack-s">
           <div class="warn">לשלוח התראת חירום לכל המשפחה עכשיו?</div>
@@ -5189,10 +5169,11 @@ function renderMore() {
 
     ${admin ? `<div class="card stack-s" style="border-color:rgba(179,38,30,0.28)">
       <div class="h2">אתחול אפליקציה למצב התחלתי (מנהל)</div>
+      <div class="small">מבטל את הטיול הנוכחי ומאפס את המסלול, הימים, התחנות, הכרטיסים וניקוד הטריוויה למצב נקי להתחלת טיול חדש.</div>
       <button type="button" class="btn2 danger" id="open-factory-reset">אתחל אפליקציה למצב התחלתי (קוד מנהל)</button>
     </div>` : ''}
 
-    <div class="version-footer">גרסת אפליקציה: <strong>${APP_VERSION}</strong>${IS_STANDALONE_LOCAL ? ' • מצב מקומי עצמאי' : ''}</div>
+    <div class="version-footer">גרסת אפליקציה: <strong>${APP_VERSION}</strong></div>
   </div>`;
 }
 
@@ -5211,46 +5192,41 @@ const SCREEN_HELP_DATA = {
     items: [
       { h: 'הגעתי בשלום / מצוקה SOS', p: 'לחיצה על "הגעתי בשלום" שולחת מיד עדכון עם שעה ומיקום ליומן הסטטוסים ולכל המשפחה. כפתור SOS שולח התראת חירום קולית וויזואלית עם מיקום GPS מדויק.' },
       { h: 'התחנה הבאה', p: 'מציג אוטומטית את היעד הבא במסלול להיום עם קיצור דרך ישיר לניווט ב-Waze או Google Maps.' },
-      { h: 'צ׳ק-אין מהיר ויומן סטטוסים', p: 'בחירת סטטוס ("ברכב", "בגלידה", "אוכלים" וכו׳) או הזנת סטטוס חופשי מעדכנת את כולם ונשמרת לתמיד ביומן הסטטוסים לפי תאריך, שעה ומשתמש.' },
-      { h: 'עוזר קולי ו-Siri', p: 'אפשר ללחוץ על המיקרופון ולדבר בעברית ("נווט לתחנה הבאה", "חפש פיצה", "מצב נהיגה") או לחבר לקיצורי Siri באייפון.' }
+      { h: 'צ׳ק-אין מהיר ויומן סטטוסים', p: 'בחירת סטטוס או הזנת סטטוס חופשי מעדכנת את כולם ונשמרת לתמיד ביומן הסטטוסים לפי תאריך, שעה ומשתמש.' },
+      { h: 'עוזר קולי ו-Siri', p: 'אפשר ללחוץ על המיקרופון ולדבר בעברית או לחבר לקיצורי Siri באייפון.' }
     ]
   },
   route: {
     title: 'עזרה והסבר • מסלול הטיול',
     items: [
       { h: 'מעבר בין ימי הטיול', p: 'השתמש בלשוניות הימים למעלה כדי לעבור בין ימי הטיול ולראות סיכום שעות נסיעה, ביקורים ועלויות.' },
-      { h: 'המלצות חכמות', p: 'לחיצה על "המלצות חכמות" שולפת אטרקציות ומסעדות אמיתיות סביב המלון או היעד, עם מרחק, משך ביקור ועלות, להוספה בלחיצה למסלול.' },
-      { h: 'ניווט ועוגן מלון', p: 'ניתן לפתוח את כל המסלול היומי מרובה-התחנות ב-Google Maps, או להוסיף יציאה וחזרה מהמלון בתחילת ובסוף כל יום.' }
+      { h: 'המלצות חכמות', p: 'לחיצה על "המלצות חכמות" שולפת אטרקציות ומסעדות אמיתיות סביב המלון או היעד להוספה בלחיצה למסלול.' }
     ]
   },
   map: {
     title: 'עזרה והסבר • מצא את (מפה וחירום)',
     items: [
-      { h: 'המשפחה במפה', p: 'הפעל את מתג "שיתוף המיקום שלי" כדי שכולם יראו אותך על המפה החיה, כולל מרחק ממך, סטטוס אחרון ואחוז סוללה.' },
-      { h: 'חיפוש בסביבה', p: 'חפש כל עסק או מקום בעברית או באנגלית (לדוגמה: פיצה, תחנת דלק, מוסך, סופר, בית מרקחת) ונווט אליו בלחיצה.' },
-      { h: 'חירום חכם לפי מיקום', p: 'בתחתית המסך מופיעים מספרי החירום של המדינה שבה אתה נמצא כרגע (משטרה, מד"א, בית חולים קרוב ושגרירות ישראל) לחיוג מיידי.' }
+      { h: 'המשפחה במפה', p: 'הפעל את מתג "שיתוף המיקום שלי" כדי שכולם יראו אותך על המפה החיה, כולל מרחק, סטטוס ואחוז סוללה.' },
+      { h: 'חיפוש בסביבה וחירום', p: 'חפש עסקים בסביבה בעברית או באנגלית, ובדוק למטה את מספרי החירום לפי המיקום הנוכחי.' }
     ]
   },
   tickets: {
     title: 'עזרה והסבר • כרטיסים והזמנות',
     items: [
-      { h: 'סורק כרטיסים חכם (AI)', p: 'לחץ על "סרוק AI" או "צלם / העלה", בחר צילום מסך או תמונה של כרטיס טיסה, מלון או אטרקציה — והמערכת תחלץ אוטומטית את הכותרת, התאריך וקוד ההזמנה.' },
-      { h: 'שמירה וגישה אופליין', p: 'כל הכרטיסים, הקודים והתמונות נשמרים גם מקומית במכשיר כך שתוכל להציג אותם בשדה התעופה או בכניסה לפארק גם ללא אינטרנט.' }
+      { h: 'סורק כרטיסים חכם (AI)', p: 'צלם או העלה תמונה של כרטיס/הזמנה והפרטים יחולצו אוטומטית ויישמרו גם ללא אינטרנט.' }
     ]
   },
   trivia: {
     title: 'עזרה והסבר • טריוויה משפחתית',
     items: [
-      { h: 'איך משחקים?', p: 'משחק תורות חי לכל המשתתפים המחוברים. לכל שחקן יש 35 שניות וניסיון אחד לענות על שאלה מתוך מאגר של מאות שאלות.' },
-      { h: 'השהיה וניקוד', p: 'תשובה נכונה מזכה ב-10 נקודות ומעבירה את התור הלאה. אפשר להשהות את המשחק בכל רגע ולהמשיך מאותה נקודה.' }
+      { h: 'איך משחקים?', p: 'משחק תורות חי לכל המשתתפים — 35 שניות לכל שאלה, 10 נקודות לתשובה נכונה ואפשרות להשהיה.' }
     ]
   },
   more: {
     title: 'עזרה והסבר • הגדרות, יומן וגיבוי',
     items: [
-      { h: 'יומן סטטוסים קבוע', p: 'כל דיווח סטטוס, צ׳ק-אין, "הגעתי בשלום", שיתוף מיקום או התראת SOS נשמרים לתמיד ביומן עם תאריך, שעה ושם המדווח.' },
-      { h: 'גרסה מקומית עצמאית (Offline HTML)', p: 'תוכל להוריד בלחיצה אחת קובץ HTML עצמאי למחשב ולטלפון שעובד מלא ללא תלות בשרת, ב-GitHub או ב-Vercel, כולל כל הנתונים שלך.' },
-      { h: 'כרטיס בטיחות ו-Safe Zone', p: 'שמירת טלפונים חשובים, כתובת מלון למונית ומידע רפואי, והגדרת רדיוס התראה סביב המלון.' }
+      { h: 'יומן סטטוסים קבוע', p: 'כל דיווח סטטוס נשמר לתמיד עם תאריך, שעה ושם המדווח.' },
+      { h: 'גרסה מקומית עצמאית', p: 'הורד קובץ HTML עצמאי למחשב ולטלפון שעובד גם ללא חיבור לשרת, GitHub או Vercel.' }
     ]
   }
 };
@@ -5277,10 +5253,7 @@ function showStatusLogSheet(filterUid = statusLogFilterUid) {
   statusLogFilterUid = filterUid || 'all';
   const allLogs = mergeStatusLogs(S.statusLog, loadLocalStatusLog());
   const ms = Object.entries(S.members || {});
-  const filtered = statusLogFilterUid === 'all'
-    ? allLogs
-    : allLogs.filter(x => x.uid === statusLogFilterUid);
-
+  const filtered = statusLogFilterUid === 'all' ? allLogs : allLogs.filter(x => x.uid === statusLogFilterUid);
   openSheet(`
     <div class="between">
       <div>
@@ -5289,24 +5262,15 @@ function showStatusLogSheet(filterUid = statusLogFilterUid) {
       </div>
       <button type="button" class="lnk" id="sh-close">${svg('x')}</button>
     </div>
-
     <form id="custom-status-form" class="search-bar">
-      <input id="f-custom-status" placeholder="כתוב סטטוס חדש ליומן (לדוגמה: הגענו למלון)..." autocomplete="off">
+      <input id="f-custom-status" placeholder="כתוב סטטוס חדש ליומן..." autocomplete="off">
       <button type="submit" class="mini p" style="min-height:40px;padding:0 14px">דווח</button>
     </form>
-
     <div class="chips">
       <button type="button" class="chip ${statusLogFilterUid === 'all' ? 'on' : ''}" data-log-filter="all">הכול (${allLogs.length})</button>
-      ${ms.map(([id, m]) => {
-        const cnt = allLogs.filter(x => x.uid === id).length;
-        return `<button type="button" class="chip ${statusLogFilterUid === id ? 'on' : ''}" data-log-filter="${esc(id)}">${esc(m.name)} (${cnt})</button>`;
-      }).join('')}
+      ${ms.map(([id, m]) => `<button type="button" class="chip ${statusLogFilterUid === id ? 'on' : ''}" data-log-filter="${esc(id)}">${esc(m.name)} (${allLogs.filter(x => x.uid === id).length})</button>`).join('')}
     </div>
-
-    ${!filtered.length ? `<div class="card stack-s">
-      <div class="h2">אין רשומות ביומן עדיין</div>
-      <div class="small">כל דיווח של "הגעתי בשלום", צ׳ק-אין, מיקום או מצב נהיגה יתועד כאן אוטומטית ויישאר שמור לתמיד.</div>
-    </div>` : `<div class="card stack-s" style="padding:10px 15px">
+    ${!filtered.length ? `<div class="card stack-s"><div class="h2">אין רשומות ביומן עדיין</div></div>` : `<div class="card stack-s" style="padding:10px 15px">
       ${filtered.map(item => {
         const member = S.members[item.uid] || { name: item.userName || 'משתמש', color: item.userColor || 0 };
         const hasCoords = typeof item.lat === 'number' && typeof item.lng === 'number';
@@ -5343,67 +5307,40 @@ function downloadStandaloneLocalApp() {
       safeZone: S.safeZone || null,
       tvGame: S.tvGame || null
     };
-    const currentUserProfile = {
-      uid: S.uid,
-      name: S.members[S.uid]?.name || localStorage.getItem(LOCAL_NAME_KEY) || ''
-    };
+    const currentUserProfile = { uid: S.uid, name: S.members[S.uid]?.name || localStorage.getItem(LOCAL_NAME_KEY) || '' };
     const bootstrapScript = `<script>
 window.__TRIPAPP_LOCAL_ONLY__ = true;
 (function(){
   try {
     var snap = ${JSON.stringify(embeddedSnapshot).replace(/<\//g, '<\/')};
     var prof = ${JSON.stringify(currentUserProfile).replace(/<\//g, '<\/')};
-    if (!localStorage.getItem('${OFFLINE_CACHE_KEY}')) {
-      localStorage.setItem('${OFFLINE_CACHE_KEY}', JSON.stringify(snap));
-    } else {
-      var existing = JSON.parse(localStorage.getItem('${OFFLINE_CACHE_KEY}') || '{}');
-      if (!existing.trip && snap.trip) existing.trip = snap.trip;
-      if ((!existing.days || !existing.days.length) && snap.days && snap.days.length) existing.days = snap.days;
-      if ((!existing.stops || !existing.stops.length) && snap.stops && snap.stops.length) existing.stops = snap.stops;
-      if ((!existing.tickets || !existing.tickets.length) && snap.tickets && snap.tickets.length) existing.tickets = snap.tickets;
-      existing.members = Object.assign({}, snap.members || {}, existing.members || {});
-      localStorage.setItem('${OFFLINE_CACHE_KEY}', JSON.stringify(existing));
-    }
+    if (!localStorage.getItem('${OFFLINE_CACHE_KEY}')) localStorage.setItem('${OFFLINE_CACHE_KEY}', JSON.stringify(snap));
     var prevLog = JSON.parse(localStorage.getItem('${LOCAL_STATUS_LOG_KEY}') || '[]');
-    if ((!Array.isArray(prevLog) || !prevLog.length) && Array.isArray(snap.statusLog)) {
-      localStorage.setItem('${LOCAL_STATUS_LOG_KEY}', JSON.stringify(snap.statusLog));
-    }
-    if (prof.uid && !localStorage.getItem('${LOCAL_USER_KEY}')) {
-      localStorage.setItem('${LOCAL_USER_KEY}', prof.uid);
-      localStorage.setItem('${LOCAL_LOCK_KEY}', '1');
-    }
-    if (prof.name && !localStorage.getItem('${LOCAL_NAME_KEY}')) {
-      localStorage.setItem('${LOCAL_NAME_KEY}', prof.name);
-    }
+    if ((!Array.isArray(prevLog) || !prevLog.length) && Array.isArray(snap.statusLog)) localStorage.setItem('${LOCAL_STATUS_LOG_KEY}', JSON.stringify(snap.statusLog));
+    if (prof.uid && !localStorage.getItem('${LOCAL_USER_KEY}')) { localStorage.setItem('${LOCAL_USER_KEY}', prof.uid); localStorage.setItem('${LOCAL_LOCK_KEY}', '1'); }
+    if (prof.name && !localStorage.getItem('${LOCAL_NAME_KEY}')) localStorage.setItem('${LOCAL_NAME_KEY}', prof.name);
   } catch (e) {}
 })();
 <\/script>`;
-
     let rawHtml = document.documentElement.outerHTML;
     rawHtml = rawHtml.replace(/<main id="view">[\s\S]*?<\/main>/, '<main id="view"></main>');
     rawHtml = rawHtml.replace(/<nav id="nav"[^>]*>[\s\S]*?<\/nav>/, '<nav id="nav" aria-label="ניווט ראשי"></nav>');
     rawHtml = rawHtml.replace(/<div id="sheet">[\s\S]*?<\/div>/, '<div id="sheet"></div>');
     rawHtml = rawHtml.replace(/<div id="toastbox">[\s\S]*?<\/div>/, '<div id="toastbox"></div>');
     rawHtml = rawHtml.replace(/<script>\s*window\.__TRIPAPP_LOCAL_ONLY__[\s\S]*?<\/script>/g, '');
-    rawHtml = rawHtml.replace('<script type="module">', bootstrapScript + '
-<script type="module">');
-    if (!rawHtml.toLowerCase().startsWith('<!doctype')) {
-      rawHtml = '<!doctype html>
-' + rawHtml;
-    }
-
+    rawHtml = rawHtml.replace('<script type="module">', bootstrapScript + '\n<script type="module">');
+    if (!rawHtml.toLowerCase().startsWith('<!doctype')) rawHtml = '<!doctype html>\n' + rawHtml;
     const blob = new Blob([rawHtml], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const dateTag = new Date().toISOString().slice(0, 10);
     a.href = url;
-    a.download = `tripapp-offline-local-${APP_VERSION}-${dateTag}.html`;
+    a.download = `tripapp-offline-local-${APP_VERSION}-${new Date().toISOString().slice(0, 10)}.html`;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 2500);
     toast('הגרסה המקומית העצמאית (HTML) ירדה למכשיר!');
-  } catch (err) {
+  } catch (_) {
     toast('שגיאה ביצירת הקובץ המקומי');
   }
 }
@@ -5642,8 +5579,7 @@ document.addEventListener('submit', e => {
   }
   if (e.target && e.target.id === 'custom-status-form') {
     e.preventDefault();
-    const inp = $('#f-custom-status');
-    const val = (inp?.value || '').trim();
+    const val = ($('#f-custom-status')?.value || '').trim();
     if (!val) { toast('הקלד סטטוס לדיווח'); return; }
     setUserStatusAndLog(val, 'דיווח ידני');
     toast(`הסטטוס "${val}" נשמר ביומן לתמיד`);
@@ -5905,18 +5841,7 @@ document.addEventListener('click', e => {
     S.sos = {};
     S.tab = 'home';
     const resetLog = recordStatusEvent('בוצע אתחול טיול (יומן הסטטוסים נשמר לתמיד)', 'מערכת', S.uid);
-
-    syncRoom({
-      trip: null,
-      days: [],
-      stops: [],
-      tickets: [],
-      scores: zeroScores,
-      triviaGame: resetGame,
-      checkins: {},
-      sos: {},
-      ...(resetLog ? { [`statusLog/${resetLog.id}`]: resetLog } : {})
-    });
+    syncRoom({ trip: null, days: [], stops: [], tickets: [], scores: zeroScores, triviaGame: resetGame, checkins: {}, sos: {}, ...(resetLog ? { [`statusLog/${resetLog.id}`]: resetLog } : {}) });
     closeSheet();
     draw();
     toast('האפליקציה אותחלה למצב התחלתי נקי!');
@@ -6396,8 +6321,7 @@ document.addEventListener('click', e => {
       stops: S.stops || [],
       tickets: S.tickets || [],
       members: S.members || {},
-      scores: S.scores || {},
-      statusLog: mergeStatusLogs(S.statusLog, loadLocalStatusLog())
+      scores: S.scores || {}
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -6422,32 +6346,24 @@ document.addEventListener('click', e => {
   if (el.dataset.checkin) {
     const st = el.dataset.checkin;
     const prevSt = S.checkins[S.uid]?.status;
-    if (prevSt === st) {
-      delete S.checkins[S.uid];
-      const clrLog = recordStatusEvent(`ניקה סטטוס נוכחי (היה: ${st})`, 'צ׳ק-אין מהיר', S.uid);
-      syncRoom({
-        [`checkins/${S.uid}`]: null,
-        ...(clrLog ? { [`statusLog/${clrLog.id}`]: clrLog } : {})
-      });
-      toast('הסטטוס הנוכחי נוקה (נשמר ביומן)');
+    const nextVal = prevSt === st ? null : { status: st, at: Date.now() };
+    if (nextVal) {
+      S.checkins[S.uid] = nextVal;
+      toast(`עודכן סטטוס: ${st}`);
     } else {
-      setUserStatusAndLog(st, 'צ׳ק-אין מהיר');
-      toast(`עודכן ונשמר ביומן: ${st}`);
+      delete S.checkins[S.uid];
+      toast('הסטטוס נוקה');
     }
+    syncRoom({ [`checkins/${S.uid}`]: nextVal });
     draw();
     return;
   }
 
   if (el.id === 'clear-checkin') {
-    const prevSt = S.checkins[S.uid]?.status || '';
     delete S.checkins[S.uid];
-    const clrLog = prevSt ? recordStatusEvent(`ניקה סטטוס נוכחי (היה: ${prevSt})`, 'צ׳ק-אין מהיר', S.uid) : null;
-    syncRoom({
-      [`checkins/${S.uid}`]: null,
-      ...(clrLog ? { [`statusLog/${clrLog.id}`]: clrLog } : {})
-    });
+    syncRoom({ [`checkins/${S.uid}`]: null });
     draw();
-    toast('הסטטוס הנוכחי נוקה (היסטוריה נשמרה ביומן)');
+    toast('הסטטוס נוקה');
     return;
   }
 
@@ -6519,12 +6435,6 @@ document.addEventListener('change', async e => {
           S.scores = { ...S.scores, ...data.scores };
           patch.scores = S.scores;
         }
-        if (Array.isArray(data.statusLog)) {
-          S.statusLog = mergeStatusLogs(data.statusLog, S.statusLog);
-          const logObj = {};
-          S.statusLog.forEach(item => { if (item && item.id) logObj[item.id] = item; });
-          patch.statusLog = logObj;
-        }
         syncRoom(patch);
         draw();
         toast(`הגיבוי שוחזר בהצלחה${data.appVersion ? ' (' + data.appVersion + ')' : ''}`);
@@ -6591,7 +6501,9 @@ function getBaseAppUrl() {
 
 function activateDriveMode(withVoiceBrief = true) {
   startLocWatch(true);
-  setUserStatusAndLog('ברכב', 'מצב נהיגה');
+  const nextVal = { status: 'ברכב', at: Date.now() };
+  S.checkins[S.uid] = nextVal;
+  syncRoom({ [`checkins/${S.uid}`]: nextVal });
 
   const nx = nextStop();
   let msg = 'מצב נהיגה הופעל. שיתוף המיקום פעיל והסטטוס עודכן לברכב.';
@@ -6662,7 +6574,9 @@ function executePendingDeepAction() {
   }
   if (act.action === 'checkin') {
     const st = act.status || act.q || 'ברכב';
-    setUserStatusAndLog(st, 'קיצור Siri');
+    const nextVal = { status: st, at: Date.now() };
+    S.checkins[S.uid] = nextVal;
+    syncRoom({ [`checkins/${S.uid}`]: nextVal });
     toast(`עודכן סטטוס דרך סירי: ${st}`);
     speakHebrew(`עודכן סטטוס ל${st}`);
     draw();
@@ -6672,11 +6586,7 @@ function executePendingDeepAction() {
     const sosObj = { active: true, at: Date.now(), name: S.members[S.uid]?.name || '' };
     S.sos[S.uid] = sosObj;
     startLocWatch(true);
-    const sosLog = recordStatusEvent(customNote ? `🚨 אות מצוקה (SOS): ${customNote}` : '🚨 הפעלת אות מצוקה (SOS)', 'חירום SOS', S.uid, { name: meName });
-  syncRoom({
-    [`sos/${S.uid}`]: sosObj,
-    ...(sosLog ? { [`statusLog/${sosLog.id}`]: sosLog } : {})
-  });
+    syncRoom({ [`sos/${S.uid}`]: sosObj });
     toast('התראת SOS הופעלה דרך סירי');
     speakHebrew('הופעלה התראת חירום לכל המשפחה');
     draw();
@@ -6767,7 +6677,9 @@ async function processVoiceCommand(rawSpoken) {
   const matchedPreset = CHECKIN_PRESETS.find(p => low.includes(p));
   if (matchedPreset || /סטטוס|צ׳ק אין|צק אין/i.test(low)) {
     const st = matchedPreset || text.replace(/עדכן|סטטוס|ל/g, '').trim() || 'מטיילים';
-    setUserStatusAndLog(st, 'עוזר קולי');
+    const nextVal = { status: st, at: Date.now() };
+    S.checkins[S.uid] = nextVal;
+    syncRoom({ [`checkins/${S.uid}`]: nextVal });
     const reply = `עדכנתי את הסטטוס שלך ל${st}.`;
     voiceState.reply = reply;
     draw();
