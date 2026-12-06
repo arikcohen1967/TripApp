@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>הטיול המשפחתי - v2.2.0</title>
+<title>הטיול המשפחתי - v2.2.2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -263,7 +263,7 @@ const CATS = [
   ['pharmacies', 'בתי מרקחת'],
   ['parking', 'חניונים']
 ];
-const APP_VERSION = 'v2.2.0';
+const APP_VERSION = 'v2.2.2';
 const ROUND = 10;
 const QUESTION_SEC = 35;
 const LOCAL_USER_KEY = 'family_trip_uid_v1';
@@ -271,6 +271,8 @@ const LOCAL_LOCK_KEY = 'family_trip_profile_locked_v1';
 const LOCAL_NAME_KEY = 'family_trip_name_v1';
 const OFFLINE_CACHE_KEY = 'family_trip_offline_cache_v1';
 const LOCAL_STATUS_LOG_KEY = 'family_trip_status_log_forever_v1';
+const GYM4U_STORAGE_KEY = 'tripapp_gym4u_v1';
+const JOURNAL_STORAGE_KEY = 'tripapp_general_journal_v1';
 const IS_STANDALONE_LOCAL = Boolean(window.__TRIPAPP_LOCAL_ONLY__) || window.location.protocol === 'file:';
 let lastCloudSyncAt = 0;
 
@@ -313,6 +315,8 @@ function saveOfflineCache() {
       scores: S.scores || {},
       checkins: S.checkins || {},
       statusLog: S.statusLog || [],
+      gym4u: S.gym4u || null,
+      generalJournal: S.generalJournal || [],
       emergencyCard: S.emergencyCard || null,
       safeZone: S.safeZone || null,
       tvGame: S.tvGame || null
@@ -1910,6 +1914,323 @@ function qIndex(p, seedStr) {
   return PERM[(p.round * ROUND + p.q) % PERM.length];
 }
 
+
+function loadGym4uDefault() {
+  return {
+    selectedDay: 1,
+    restSec: 90,
+    creatineDoneToday: false,
+    creatineDate: new Date().toISOString().slice(0, 10),
+    days: [
+      {
+        day: 1,
+        name: 'יום 1 • חזה ויד אחורית',
+        focus: 'כוח מרכזי + נפח מבוקר',
+        exercises: [
+          { id: 'g1_1', name: 'לחיצת חזה במוט / דאמבלים', sets: 4, reps: '6-10', weight: '60 ק״ג', done: false },
+          { id: 'g1_2', name: 'לחיצת חזה שיפוע חיובי', sets: 3, reps: '8-12', weight: '24 ק״ג', done: false },
+          { id: 'g1_3', name: 'פרפר / קרוס בכבלים', sets: 3, reps: '12-15', weight: '25 ק״ג', done: false },
+          { id: 'g1_4', name: 'פשיטת מרפקים בפולי עליון', sets: 3, reps: '10-14', weight: '30 ק״ג', done: false }
+        ]
+      },
+      {
+        day: 2,
+        name: 'יום 2 • גב ויד קדמית',
+        focus: 'רוחב ועובי גב + משיכות',
+        exercises: [
+          { id: 'g2_1', name: 'חתירה בפולי / מכונה', sets: 4, reps: '8-12', weight: '55 ק״ג', done: false },
+          { id: 'g2_2', name: 'משיכת פולי עליון לחזה', sets: 3, reps: '8-12', weight: '50 ק״ג', done: false },
+          { id: 'g2_3', name: 'חתירה ביד אחת עם משקולת', sets: 3, reps: '10-12', weight: '26 ק״ג', done: false },
+          { id: 'g2_4', name: 'כפיפת מרפקים במוט / דאמבלים', sets: 3, reps: '10-14', weight: '16 ק״ג', done: false }
+        ]
+      },
+      {
+        day: 3,
+        name: 'יום 3 • רגליים ובטן',
+        focus: 'כוח רגליים מלא + ליבה',
+        exercises: [
+          { id: 'g3_1', name: 'סקוואט / לג פרס', sets: 4, reps: '8-12', weight: '120 ק״ג', done: false },
+          { id: 'g3_2', name: 'רומני דדליפט (RDL)', sets: 3, reps: '8-10', weight: '70 ק״ג', done: false },
+          { id: 'g3_3', name: 'פשיטת / כפיפת רגליים במכונה', sets: 3, reps: '12-15', weight: '45 ק״ג', done: false },
+          { id: 'g3_4', name: 'כפיפות בטן / פלאנק', sets: 3, reps: '45 שנ׳', weight: 'גוף', done: false }
+        ]
+      },
+      {
+        day: 4,
+        name: 'יום 4 • כתפיים, טרפזים ואירובי',
+        focus: 'כתפיים שלושת הראשים + סיום קליל',
+        exercises: [
+          { id: 'g4_1', name: 'לחיצת כתפיים בישיבה', sets: 4, reps: '8-12', weight: '22 ק״ג', done: false },
+          { id: 'g4_2', name: 'הרחקת כתפיים לצדדים', sets: 4, reps: '12-15', weight: '12 ק״ג', done: false },
+          { id: 'g4_3', name: 'הרמת כתפיים (שראגס)', sets: 3, reps: '10-15', weight: '28 ק״ג', done: false },
+          { id: 'g4_4', name: 'הליכה מהירה / קרוס סיום', sets: 1, reps: '20 דק׳', weight: 'קצב בינוני', done: false }
+        ]
+      }
+    ],
+    history: []
+  };
+}
+
+function loadGym4uState() {
+  try {
+    const raw = localStorage.getItem(GYM4U_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.days) && parsed.days.length === 4) {
+        const today = new Date().toISOString().slice(0, 10);
+        if (parsed.creatineDate !== today) {
+          parsed.creatineDoneToday = false;
+          parsed.creatineDate = today;
+        }
+        return parsed;
+      }
+    }
+  } catch (_) {}
+  return loadGym4uDefault();
+}
+
+function saveGym4uState() {
+  try {
+    localStorage.setItem(GYM4U_STORAGE_KEY, JSON.stringify(S.gym4u));
+  } catch (_) {}
+  saveOfflineCache();
+  syncRoom({ gym4u: S.gym4u });
+}
+
+function loadGeneralJournal() {
+  try {
+    const raw = localStorage.getItem(JOURNAL_STORAGE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(arr) && arr.length) return arr;
+  } catch (_) {}
+  return [];
+}
+
+function saveGeneralJournal() {
+  try {
+    localStorage.setItem(JOURNAL_STORAGE_KEY, JSON.stringify(S.generalJournal || []));
+  } catch (_) {}
+  saveOfflineCache();
+  syncRoom({ generalJournal: S.generalJournal || [] });
+}
+
+let journalFilter = 'all';
+let mediaRecorderRef = null;
+let audioChunksRef = [];
+let recordedAudioDataUrl = '';
+let isRecordingAudio = false;
+let journalSpeechRec = null;
+let isDictatingJournal = false;
+
+function addJournalEntry({ type = 'note', title = '', body = '', scheduledAt = '', audioData = '', fileName = '', fileData = '' }) {
+  const cleanTitle = String(title || '').trim();
+  const cleanBody = String(body || '').trim();
+  if (!cleanTitle && !cleanBody && !audioData && !fileData) {
+    toast('הקלד הודעה/משימה או הקלט קול/קובץ לשמירה');
+    return false;
+  }
+  const entry = {
+    id: 'jn_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
+    type,
+    title: cleanTitle || (type === 'meeting' ? 'פגישה / קביעה' : audioData ? 'הקלטה קולית' : fileData ? (fileName || 'קובץ שמור') : 'הודעה / משימה'),
+    body: cleanBody,
+    scheduledAt: scheduledAt || '',
+    audioData: audioData || '',
+    fileName: fileName || '',
+    fileData: fileData || '',
+    done: false,
+    createdAt: Date.now()
+  };
+  S.generalJournal = [entry, ...(S.generalJournal || [])];
+  recordedAudioDataUrl = '';
+  saveGeneralJournal();
+  return true;
+}
+
+function renderGym4u() {
+  const g = S.gym4u || loadGym4uDefault();
+  S.gym4u = g;
+  const activeDay = g.days.find(d => d.day === g.selectedDay) || g.days[0];
+  const completedCount = activeDay.exercises.filter(e => e.done).length;
+  const pct = activeDay.exercises.length ? Math.round((completedCount / activeDay.exercises.length) * 100) : 0;
+
+  return `<div class="stack">
+    <div class="topbar">
+      <button type="button" class="lnk" data-tab="more">${svg('back', 18)} עוד</button>
+      <div style="font-weight:700">GYM4U • מכון כושר</div>
+      <button type="button" class="help-pill" data-help="gym4u">${svg('help', 15)} עזרה</button>
+    </div>
+
+    <div class="hero">
+      <div class="between">
+        <span class="pill-dark">GYM4U • תוכנית 4 ימים</span>
+        <span class="pill-silver">${completedCount}/${activeDay.exercises.length} תרגילים</span>
+      </div>
+      <div>
+        <div class="h1" style="font-size:26px">${esc(activeDay.name)}</div>
+        <div class="small" style="margin-top:4px">${esc(activeDay.focus)}</div>
+      </div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="between" style="flex-wrap:wrap;gap:8px">
+        <button type="button" class="chip ${g.creatineDoneToday ? 'on' : ''}" id="gym-toggle-creatine">
+          ${g.creatineDoneToday ? '✓ קריאטין נלקח היום' : 'סימון קריאטין יומי'}
+        </button>
+        <div class="row" style="gap:6px">
+          <span class="small">מנוחה:</span>
+          ${[60, 90, 120].map(sec => `<button type="button" class="chip ${g.restSec === sec ? 'on' : ''}" data-gym-rest="${sec}" style="min-height:34px;padding:0 11px;font-size:13px">${sec} שנ׳</button>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="day-tabs" role="tablist" aria-label="ימי אימון">
+      ${g.days.map(d => `<button type="button" class="day-tab ${d.day === activeDay.day ? 'on' : ''}" data-gym-day="${d.day}">
+        <div style="font-weight:700;font-size:15px">יום ${d.day}</div>
+        <div class="small" style="font-size:12px">${esc(d.name.split('•')[1]?.trim() || d.name)}</div>
+      </button>`).join('')}
+    </div>
+
+    <div class="equal-pair">
+      <button type="button" class="btn2" id="gym-reset-day">אפס סימוני היום</button>
+      <button type="button" class="btn" id="gym-add-ex-btn">${svg('plus', 17)} הוסף תרגיל</button>
+    </div>
+
+    <div class="stack-s">
+      ${activeDay.exercises.map((ex, idx) => `<article class="card stack-s" style="${ex.done ? 'background:var(--soft);border-color:var(--silver-strong)' : ''}">
+        <div class="between">
+          <div class="row" style="gap:10px;min-width:0;flex:1">
+            <button type="button" class="chip ${ex.done ? 'on' : ''}" data-gym-toggle-ex="${esc(ex.id)}" style="min-height:38px;padding:0 12px">
+              ${ex.done ? '✓ בוצע' : 'סמן'}
+            </button>
+            <div style="min-width:0;flex:1">
+              <div class="h2" style="font-size:17px;${ex.done ? 'text-decoration:line-through;opacity:.75' : ''}">${idx + 1}. ${esc(ex.name)}</div>
+              <div class="small" style="margin-top:3px">
+                <strong>${esc(ex.sets)} סטים</strong> • <strong>${esc(ex.reps)} חזרות</strong> • משקל: <strong>${esc(ex.weight)}</strong>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="lnk" data-gym-edit-ex="${esc(ex.id)}">ערוך</button>
+        </div>
+      </article>`).join('')}
+    </div>
+
+    ${g.history && g.history.length ? `<div class="card stack-s">
+      <div class="h2">יומן אימונים אחרונים</div>
+      ${g.history.slice(0, 5).map(h => `<div class="log-item">
+        <div>
+          <div style="font-weight:700;font-size:14.5px">${esc(h.dayName)}</div>
+          <div class="small">${esc(fmtLogDateTime(h.at))} • ${esc(h.summary)}</div>
+        </div>
+      </div>`).join('')}
+    </div>` : `<button type="button" class="btn2" id="gym-log-workout">שמור סיום אימון ליומן האימונים</button>`}
+
+    ${g.history && g.history.length ? `<button type="button" class="btn2" id="gym-log-workout">שמור סיום אימון נוסף ליומן</button>` : ''}
+  </div>`;
+}
+
+function renderGeneralJournal() {
+  const all = S.generalJournal || [];
+  const list = journalFilter === 'all' ? all : all.filter(x => x.type === journalFilter);
+
+  return `<div class="stack">
+    <div class="topbar">
+      <button type="button" class="lnk" data-tab="more">${svg('back', 18)} עוד</button>
+      <div style="font-weight:700">יומן משימות כללי</div>
+      <button type="button" class="help-pill" data-help="journal">${svg('help', 15)} עזרה</button>
+    </div>
+
+    <div class="card stack-s">
+      <div class="between">
+        <div>
+          <div class="h2">הוספה מהירה — הקלדה, קול וקבצים</div>
+          <div class="small">שמור משימות, הודעות, פגישות, הקלטות (כמו בדיחה) או קבצים</div>
+        </div>
+        <button type="button" class="mic-btn ${isDictatingJournal ? 'live' : ''}" id="jn-voice-dictate" aria-label="הכתבה קולית">${svg('mic', 20)}</button>
+      </div>
+
+      <form id="jn-create-form" class="stack-s">
+        <div class="row" style="gap:8px">
+          <label class="fld" style="flex:1">סוג רשומה
+            <select id="f-jn-type">
+              <option value="note">הודעה / משימה</option>
+              <option value="meeting">פגישה / קביעה</option>
+              <option value="joke">בדיחה / הקלטה</option>
+              <option value="file">קובץ / מסמך</option>
+            </select>
+          </label>
+          <label class="fld" style="flex:1">תאריך ושעה (אופציונלי)
+            <input type="datetime-local" id="f-jn-when">
+          </label>
+        </div>
+
+        <label class="fld">כותרת קצרה
+          <input id="f-jn-title" placeholder="לדוגמה: פגישה עם רופא / בדיחה על..." autocomplete="off">
+        </label>
+
+        <label class="fld">תוכן / הודעה / משימה (אפשר להקליט בדיבור)
+          <textarea id="f-jn-body" rows="2" style="padding:10px 14px" placeholder="כתוב כאן או לחץ על המיקרופון להכתבה..."></textarea>
+        </label>
+
+        <div class="card stack-s" style="padding:12px;background:var(--soft)">
+          <div class="between">
+            <div style="font-weight:700;font-size:14.5px">הקלטת קול (למשל בדיחה או תזכורת קולית)</div>
+            <button type="button" class="mini ${isRecordingAudio ? 'p' : 'o'}" style="${isRecordingAudio ? 'background:var(--bad)' : ''}" id="jn-rec-audio-btn">
+              ${svg('mic', 15)} ${isRecordingAudio ? 'עצור הקלטה' : 'הקלט קול'}
+            </button>
+          </div>
+          <div id="jn-audio-preview">
+            ${recordedAudioDataUrl ? `<audio controls src="${recordedAudioDataUrl}" style="width:100%;margin-top:6px"></audio>` : '<div class="small">אין הקלטה מוכנה לשמירה כרגע</div>'}
+          </div>
+        </div>
+
+        <div class="between" style="gap:8px;flex-wrap:wrap">
+          <button type="button" class="mini o" id="jn-pick-file-btn">+ צרף קובץ / תמונה</button>
+          <span class="small" id="jn-file-name">לא נבחר קובץ</span>
+          <input type="file" id="jn-file-input" style="display:none">
+        </div>
+
+        <button type="button" class="btn" id="jn-save-btn">${svg('plus', 18)} שמור ביומן הכללי</button>
+      </form>
+    </div>
+
+    <div class="chips">
+      <button type="button" class="chip ${journalFilter === 'all' ? 'on' : ''}" data-jn-filter="all">הכול (${all.length})</button>
+      <button type="button" class="chip ${journalFilter === 'note' ? 'on' : ''}" data-jn-filter="note">משימות והודעות</button>
+      <button type="button" class="chip ${journalFilter === 'meeting' ? 'on' : ''}" data-jn-filter="meeting">פגישות</button>
+      <button type="button" class="chip ${journalFilter === 'joke' ? 'on' : ''}" data-jn-filter="joke">בדיחות והקלטות</button>
+      <button type="button" class="chip ${journalFilter === 'file' ? 'on' : ''}" data-jn-filter="file">קבצים</button>
+    </div>
+
+    ${!list.length ? `<div class="card stack-s">
+      <div class="h2">אין רשומות ביומן הכללי עדיין</div>
+      <div class="small">הוסף למעלה משימה, פגישה, הודעה או הקלט בדיחה ושמור אותה באפליקציה.</div>
+    </div>` : `<div class="stack-s">
+      ${list.map(item => {
+        const badgeMap = { note: 'משימה / הודעה', meeting: 'פגישה', joke: 'בדיחה / קול', file: 'קובץ' };
+        return `<article class="card stack-s">
+          <div class="between">
+            <div class="row" style="gap:6px;flex-wrap:wrap">
+              <span class="pill-dark">${esc(badgeMap[item.type] || 'רשומה')}</span>
+              <span class="small">${esc(fmtLogDateTime(item.createdAt))}</span>
+            </div>
+            <button type="button" class="lnk" style="color:var(--bad)" data-jn-del="${esc(item.id)}">מחק</button>
+          </div>
+          <div class="between" style="gap:8px">
+            <div class="h2" style="font-size:17px;${item.done ? 'text-decoration:line-through;opacity:.65' : ''}">${esc(item.title)}</div>
+            <button type="button" class="chip ${item.done ? 'on' : ''}" data-jn-done="${esc(item.id)}" style="min-height:34px;padding:0 11px;font-size:13px">${item.done ? '✓ הושלם' : 'סמן'}</button>
+          </div>
+          ${item.scheduledAt ? `<div class="pill-silver">מועד קבוע: ${esc(item.scheduledAt.replace('T', ' • '))}</div>` : ''}
+          ${item.body ? `<div style="font-size:15px;white-space:pre-wrap">${esc(item.body)}</div>` : ''}
+          ${item.audioData ? `<audio controls src="${item.audioData}" style="width:100%"></audio>` : ''}
+          ${item.fileData ? `<div class="code-box">
+            <span class="small" style="font-weight:700;color:var(--ink)">${esc(item.fileName || 'קובץ מצורף')}</span>
+            <a class="mini o" href="${item.fileData}" download="${esc(item.fileName || 'file')}">הורד / פתח</a>
+          </div>` : ''}
+        </article>`;
+      }).join('')}
+    </div>`}
+  </div>`;
+}
+
 const _cached = loadOfflineCache();
 const S = {
   loaded: Boolean(_cached),
@@ -1941,6 +2262,8 @@ const S = {
   scores: _cached?.scores || {},
   checkins: _cached?.checkins || {},
   statusLog: mergeStatusLogs(_cached?.statusLog, loadLocalStatusLog()),
+  gym4u: _cached?.gym4u || loadGym4uState(),
+  generalJournal: Array.isArray(_cached?.generalJournal) && _cached.generalJournal.length ? _cached.generalJournal : loadGeneralJournal(),
   emergencyCard: _cached?.emergencyCard || null,
   geoEmerg: {
     countryCode: 'IL',
@@ -2003,6 +2326,8 @@ onValue(ROOM_REF, snap => {
   S.scores = d.scores || {};
   S.checkins = d.checkins || {};
   S.statusLog = mergeStatusLogs(normalizeArr(d.statusLog), S.statusLog);
+  if (d.gym4u && Array.isArray(d.gym4u.days)) { S.gym4u = d.gym4u; try { localStorage.setItem(GYM4U_STORAGE_KEY, JSON.stringify(S.gym4u)); } catch (_) {} }
+  if (Array.isArray(d.generalJournal) && d.generalJournal.length) { S.generalJournal = d.generalJournal; try { localStorage.setItem(JOURNAL_STORAGE_KEY, JSON.stringify(S.generalJournal)); } catch (_) {} }
   S.tvGame = d.triviaGame || null;
   S.sos = d.sos || {};
   S.emergencyCard = d.emergencyCard || null;
@@ -3229,6 +3554,8 @@ function render() {
   else if (S.tab === 'map') html = renderMap();
   else if (S.tab === 'tickets') html = renderTickets();
   else if (S.tab === 'trivia') html = renderTrivia();
+  else if (S.tab === 'gym4u') html = renderGym4u();
+  else if (S.tab === 'journal') html = renderGeneralJournal();
   else html = renderMore();
 
   v.innerHTML = renderSosBanner() + html;
@@ -5093,6 +5420,20 @@ function renderMore() {
     </div>
 
     <div class="stack-s">
+      <button type="button" class="tab-link" data-tab="gym4u">
+        <div>
+          <div style="font-weight:700">GYM4U • מכון כושר ואימונים</div>
+          <div class="small">תוכנית 4 ימים, משקלים, מנוחה וקריאטין יומי</div>
+        </div>
+        ${svg('chev', 18)}
+      </button>
+      <button type="button" class="tab-link" data-tab="journal">
+        <div>
+          <div style="font-weight:700">יומן משימות כללי (${(S.generalJournal || []).length})</div>
+          <div class="small">הקלדה, הקלטת קול ובדיחות, פגישות וקבצים</div>
+        </div>
+        ${svg('chev', 18)}
+      </button>
       <button type="button" class="tab-link" id="open-status-log">
         <div>
           <div style="font-weight:700">יומן סטטוסים קבוע (${S.statusLog.length})</div>
@@ -5220,6 +5561,20 @@ const SCREEN_HELP_DATA = {
     title: 'עזרה והסבר • טריוויה משפחתית',
     items: [
       { h: 'איך משחקים?', p: 'משחק תורות חי לכל המשתתפים — 35 שניות לכל שאלה, 10 נקודות לתשובה נכונה ואפשרות להשהיה.' }
+    ]
+  },
+  gym4u: {
+    title: 'עזרה והסבר • GYM4U מכון כושר',
+    items: [
+      { h: '4 ימי אימון מסודרים', p: 'עבור בין יום 1 ליום 4 בלשוניות הימים, סמן תרגילים שבוצעו, עדכן משקלים והוסף תרגילים חדשים.' },
+      { h: 'טיימר מנוחה וקריאטין', p: 'בחר זמן מנוחה (60/90/120 שניות) וסמן קריאטין יומי — הכול נשמר אוטומטית.' }
+    ]
+  },
+  journal: {
+    title: 'עזרה והסבר • יומן משימות כללי',
+    items: [
+      { h: 'הקלדה, הקלטת קול ובדיחות', p: 'הקלד משימה או פגישה, השתמש במיקרופון להכתבה או לחץ על "הקלט קול" כדי להקליט בדיחה או הודעה ולשמור אותה באפליקציה.' },
+      { h: 'פגישות וקבצים', p: 'קבע תאריך ושעה לפגישה או צרף קובץ/תמונה ושמור הכל ליומן הכללי.' }
     ]
   },
   more: {
@@ -5631,6 +5986,225 @@ document.addEventListener('click', e => {
     return;
   }
   if (el.dataset.help) { showHelpSheet(el.dataset.help); return; }
+
+  if (el.dataset.gymDay) {
+    S.gym4u.selectedDay = Number(el.dataset.gymDay);
+    saveGym4uState();
+    draw();
+    return;
+  }
+  if (el.dataset.gymRest) {
+    S.gym4u.restSec = Number(el.dataset.gymRest);
+    saveGym4uState();
+    toast(`מנוחה בין סטים הוגדרה ל-${S.gym4u.restSec} שניות`);
+    draw();
+    return;
+  }
+  if (el.id === 'gym-toggle-creatine') {
+    S.gym4u.creatineDoneToday = !S.gym4u.creatineDoneToday;
+    S.gym4u.creatineDate = new Date().toISOString().slice(0, 10);
+    saveGym4uState();
+    toast(S.gym4u.creatineDoneToday ? 'קריאטין סומן להיום ✓' : 'סימון הקריאטין בוטל');
+    draw();
+    return;
+  }
+  if (el.id === 'gym-reset-day') {
+    const ad = S.gym4u.days.find(d => d.day === S.gym4u.selectedDay) || S.gym4u.days[0];
+    ad.exercises.forEach(x => { x.done = false; });
+    saveGym4uState();
+    toast('סימוני התרגילים ליום זה אופסו');
+    draw();
+    return;
+  }
+  if (el.dataset.gymToggleEx) {
+    const ad = S.gym4u.days.find(d => d.day === S.gym4u.selectedDay) || S.gym4u.days[0];
+    const ex = ad.exercises.find(x => x.id === el.dataset.gymToggleEx);
+    if (ex) {
+      ex.done = !ex.done;
+      saveGym4uState();
+      if (ex.done && S.gym4u.restSec > 0) {
+        toast(`בוצע! מנוחה מומלצת: ${S.gym4u.restSec} שניות`);
+      }
+      draw();
+    }
+    return;
+  }
+  if (el.id === 'gym-add-ex-btn' || el.dataset.gymEditEx) {
+    const ad = S.gym4u.days.find(d => d.day === S.gym4u.selectedDay) || S.gym4u.days[0];
+    const ex = el.dataset.gymEditEx ? ad.exercises.find(x => x.id === el.dataset.gymEditEx) : null;
+    openSheet(`
+      <div class="between"><h2>${ex ? 'עריכת תרגיל' : 'הוספת תרגיל ל-' + esc(ad.name)}</h2><button type="button" class="lnk" id="sh-close">${svg('x')}</button></div>
+      <label class="fld">שם התרגיל<input id="f-gym-name" value="${esc(ex?.name || '')}" placeholder="לדוגמה: לחיצת כתפיים / חתירה"></label>
+      <div class="row" style="gap:8px">
+        <label class="fld" style="flex:1">סטים<input type="number" id="f-gym-sets" value="${esc(ex?.sets || 3)}" min="1" max="10"></label>
+        <label class="fld" style="flex:1">חזרות / זמן<input id="f-gym-reps" value="${esc(ex?.reps || '8-12')}" placeholder="8-12"></label>
+      </div>
+      <label class="fld">משקל / התנגדות<input id="f-gym-weight" value="${esc(ex?.weight || '')}" placeholder="לדוגמה: 25 ק״ג או מכונה"></label>
+      <button type="button" class="btn" id="gym-save-ex-btn" data-edit-id="${esc(ex?.id || '')}">שמור תרגיל</button>
+      ${ex ? `<button type="button" class="btn2 danger" id="gym-del-ex-btn" data-del-id="${esc(ex.id)}">מחק תרגיל</button>` : ''}
+    `);
+    return;
+  }
+  if (el.id === 'gym-save-ex-btn') {
+    const ad = S.gym4u.days.find(d => d.day === S.gym4u.selectedDay) || S.gym4u.days[0];
+    const name = ($('#f-gym-name')?.value || '').trim();
+    if (!name) { toast('הזן שם תרגיל'); return; }
+    const sets = Number($('#f-gym-sets')?.value || 3) || 3;
+    const reps = ($('#f-gym-reps')?.value || '8-12').trim();
+    const weight = ($('#f-gym-weight')?.value || 'לפי תחושה').trim();
+    const editId = el.dataset.editId;
+    if (editId) {
+      const target = ad.exercises.find(x => x.id === editId);
+      if (target) { target.name = name; target.sets = sets; target.reps = reps; target.weight = weight; }
+    } else {
+      ad.exercises.push({ id: 'g_' + Date.now().toString(36), name, sets, reps, weight, done: false });
+    }
+    saveGym4uState();
+    closeSheet();
+    toast('התרגיל נשמר ב-GYM4U');
+    draw();
+    return;
+  }
+  if (el.id === 'gym-del-ex-btn') {
+    const ad = S.gym4u.days.find(d => d.day === S.gym4u.selectedDay) || S.gym4u.days[0];
+    ad.exercises = ad.exercises.filter(x => x.id !== el.dataset.delId);
+    saveGym4uState();
+    closeSheet();
+    toast('התרגיל נמחק');
+    draw();
+    return;
+  }
+  if (el.id === 'gym-log-workout') {
+    const ad = S.gym4u.days.find(d => d.day === S.gym4u.selectedDay) || S.gym4u.days[0];
+    const doneCnt = ad.exercises.filter(x => x.done).length;
+    S.gym4u.history = [{ dayName: ad.name, summary: `${doneCnt}/${ad.exercises.length} תרגילים הושלמו`, at: Date.now() }, ...(S.gym4u.history || [])];
+    saveGym4uState();
+    toast('האימון נשמר ביומן האימונים של GYM4U!');
+    draw();
+    return;
+  }
+  if (el.dataset.jnFilter) {
+    journalFilter = el.dataset.jnFilter;
+    draw();
+    return;
+  }
+  if (el.id === 'jn-voice-dictate') {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast('הדפדפן אינו תומך בהכתבה ישירה — אפשר להקליט קול או להקליד'); return; }
+    if (isDictatingJournal && journalSpeechRec) {
+      try { journalSpeechRec.stop(); } catch (_) {}
+      isDictatingJournal = false;
+      draw();
+      return;
+    }
+    const rec = new SR();
+    rec.lang = 'he-IL';
+    rec.interimResults = false;
+    journalSpeechRec = rec;
+    isDictatingJournal = true;
+    draw();
+    rec.onresult = ev => {
+      const spoken = ev?.results?.[0]?.[0]?.transcript || '';
+      if (spoken && $('#f-jn-body')) {
+        const cur = $('#f-jn-body').value;
+        $('#f-jn-body').value = cur ? (cur + ' ' + spoken) : spoken;
+      }
+      isDictatingJournal = false;
+      draw();
+      toast('הטקסט הקולי הוזן!');
+    };
+    rec.onerror = () => { isDictatingJournal = false; draw(); toast('לא נקלט דיבור — נסה שוב או הקלט קול'); };
+    rec.onend = () => { isDictatingJournal = false; draw(); };
+    try { rec.start(); } catch (_) { isDictatingJournal = false; draw(); }
+    return;
+  }
+  if (el.id === 'jn-rec-audio-btn') {
+    if (!isRecordingAudio) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        toast('הקלטת קול אינה נתמכת בדפדפן זה');
+        return;
+      }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+        audioChunksRef = [];
+        const mr = new MediaRecorder(stream);
+        mediaRecorderRef = mr;
+        isRecordingAudio = true;
+        mr.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunksRef.push(e.data); };
+        mr.onstop = () => {
+          stream.getTracks().forEach(tr => tr.stop());
+          const blob = new Blob(audioChunksRef, { type: mr.mimeType || 'audio/webm' });
+          const reader = new FileReader();
+          reader.onload = () => {
+            recordedAudioDataUrl = String(reader.result || '');
+            isRecordingAudio = false;
+            draw();
+            toast('ההקלטה מוכנה לשמירה ביומן!');
+          };
+          reader.readAsDataURL(blob);
+        };
+        mr.start();
+        draw();
+        toast('מקליט עכשיו... לחץ "עצור הקלטה" לסיום');
+      }).catch(() => {
+        toast('נדרשת הרשאת מיקרופון להקלטת קול');
+      });
+    } else if (mediaRecorderRef) {
+      try { mediaRecorderRef.stop(); } catch (_) {}
+      isRecordingAudio = false;
+    }
+    return;
+  }
+  if (el.id === 'jn-pick-file-btn') {
+    $('#jn-file-input')?.click();
+    return;
+  }
+  if (el.id === 'jn-save-btn') {
+    const type = $('#f-jn-type')?.value || 'note';
+    const scheduledAt = $('#f-jn-when')?.value || '';
+    const title = ($('#f-jn-title')?.value || '').trim();
+    const body = ($('#f-jn-body')?.value || '').trim();
+    const fileInp = $('#jn-file-input');
+    const fileObj = fileInp && fileInp.files && fileInp.files[0];
+
+    const finishSave = (fileName = '', fileData = '') => {
+      const ok = addJournalEntry({ type, title, body, scheduledAt, audioData: recordedAudioDataUrl, fileName, fileData });
+      if (ok) {
+        if ($('#f-jn-title')) $('#f-jn-title').value = '';
+        if ($('#f-jn-body')) $('#f-jn-body').value = '';
+        if ($('#f-jn-when')) $('#f-jn-when').value = '';
+        if (fileInp) fileInp.value = '';
+        if ($('#jn-file-name')) $('#jn-file-name').textContent = 'לא נבחר קובץ';
+        toast('נשמר ביומן המשימות הכללי!');
+        draw();
+      }
+    };
+
+    if (fileObj) {
+      if (fileObj.size > 1500000) {
+        toast('הקובץ גדול מדי לשמירה ישירה (מומלץ עד 1.5MB)');
+        return;
+      }
+      const r = new FileReader();
+      r.onload = () => finishSave(fileObj.name, String(r.result || ''));
+      r.readAsDataURL(fileObj);
+    } else {
+      finishSave('', '');
+    }
+    return;
+  }
+  if (el.dataset.jnDone) {
+    const item = (S.generalJournal || []).find(x => x.id === el.dataset.jnDone);
+    if (item) { item.done = !item.done; saveGeneralJournal(); draw(); }
+    return;
+  }
+  if (el.dataset.jnDel) {
+    S.generalJournal = (S.generalJournal || []).filter(x => x.id !== el.dataset.jnDel);
+    saveGeneralJournal();
+    toast('הרשומה נמחקה');
+    draw();
+    return;
+  }
+
   if (el.id === 'open-status-log') { showStatusLogSheet('all'); return; }
   if (el.dataset.logFilter) { showStatusLogSheet(el.dataset.logFilter); return; }
   if (el.id === 'download-standalone-html') { downloadStandaloneLocalApp(); return; }
@@ -6389,6 +6963,10 @@ document.addEventListener('change', async e => {
       toast('לא ניתן לטעון את התמונה');
     }
     return;
+  }
+  if (e.target && e.target.id === 'jn-file-input') {
+    const f = e.target.files && e.target.files[0];
+    if (f && $('#jn-file-name')) $('#jn-file-name').textContent = f.name;
   }
   if (e.target && e.target.id === 'ob-photo-input') {
     const file = e.target.files && e.target.files[0];
