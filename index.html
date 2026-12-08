@@ -1959,9 +1959,10 @@ function addJournalEntry({ type = 'note', title = '', body = '', scheduledAt = '
   return true;
 }
 function renderGeneralJournal() {
+  
   const all = S.generalJournal || [];
   const list = journalFilter === 'all' ? all : all.filter(x => x.type === journalFilter);
-
+return '';
   return `<div class="stack">
     <div class="topbar">
       <button type="button" class="lnk" data-tab="more">${svg('back', 18)} עוד</button>
@@ -5249,13 +5250,7 @@ function renderMore() {
 
     <div class="stack-s">
       
-      <button type="button" class="tab-link" data-tab="journal">
-        <div>
-          <div style="font-weight:700">יומן משימות כללי (${(S.generalJournal || []).length})</div>
-          <div class="small">הקלדה, הקלטת קול ובדיחות, פגישות וקבצים</div>
-        </div>
-        ${svg('chev', 18)}
-      </button>
+
       <button type="button" class="tab-link" id="open-status-log">
         <div>
           <div style="font-weight:700">יומן סטטוסים קבוע (${S.statusLog.length})</div>
