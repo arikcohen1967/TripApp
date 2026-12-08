@@ -271,7 +271,6 @@ const LOCAL_LOCK_KEY = 'family_trip_profile_locked_v1';
 const LOCAL_NAME_KEY = 'family_trip_name_v1';
 const OFFLINE_CACHE_KEY = 'family_trip_offline_cache_v1';
 const LOCAL_STATUS_LOG_KEY = 'family_trip_status_log_forever_v1';
-const GYM4U_STORAGE_KEY = 'tripapp_gym4u_v1';
 const JOURNAL_STORAGE_KEY = 'tripapp_general_journal_v1';
 const IS_STANDALONE_LOCAL = Boolean(window.__TRIPAPP_LOCAL_ONLY__) || window.location.protocol === 'file:';
 let lastCloudSyncAt = 0;
@@ -315,7 +314,6 @@ function saveOfflineCache() {
       scores: S.scores || {},
       checkins: S.checkins || {},
       statusLog: S.statusLog || [],
-      gym4u: S.gym4u || null,
       generalJournal: S.generalJournal || [],
       emergencyCard: S.emergencyCard || null,
       safeZone: S.safeZone || null,
@@ -1913,90 +1911,6 @@ function qIndex(p, seedStr) {
   }
   return PERM[(p.round * ROUND + p.q) % PERM.length];
 }
-
-
-function loadGym4uDefault() {
-  return {
-    selectedDay: 1,
-    restSec: 90,
-    creatineDoneToday: false,
-    creatineDate: new Date().toISOString().slice(0, 10),
-    days: [
-      {
-        day: 1,
-        name: 'יום 1 • חזה ויד אחורית',
-        focus: 'כוח מרכזי + נפח מבוקר',
-        exercises: [
-          { id: 'g1_1', name: 'לחיצת חזה במוט / דאמבלים', sets: 4, reps: '6-10', weight: '60 ק״ג', done: false },
-          { id: 'g1_2', name: 'לחיצת חזה שיפוע חיובי', sets: 3, reps: '8-12', weight: '24 ק״ג', done: false },
-          { id: 'g1_3', name: 'פרפר / קרוס בכבלים', sets: 3, reps: '12-15', weight: '25 ק״ג', done: false },
-          { id: 'g1_4', name: 'פשיטת מרפקים בפולי עליון', sets: 3, reps: '10-14', weight: '30 ק״ג', done: false }
-        ]
-      },
-      {
-        day: 2,
-        name: 'יום 2 • גב ויד קדמית',
-        focus: 'רוחב ועובי גב + משיכות',
-        exercises: [
-          { id: 'g2_1', name: 'חתירה בפולי / מכונה', sets: 4, reps: '8-12', weight: '55 ק״ג', done: false },
-          { id: 'g2_2', name: 'משיכת פולי עליון לחזה', sets: 3, reps: '8-12', weight: '50 ק״ג', done: false },
-          { id: 'g2_3', name: 'חתירה ביד אחת עם משקולת', sets: 3, reps: '10-12', weight: '26 ק״ג', done: false },
-          { id: 'g2_4', name: 'כפיפת מרפקים במוט / דאמבלים', sets: 3, reps: '10-14', weight: '16 ק״ג', done: false }
-        ]
-      },
-      {
-        day: 3,
-        name: 'יום 3 • רגליים ובטן',
-        focus: 'כוח רגליים מלא + ליבה',
-        exercises: [
-          { id: 'g3_1', name: 'סקוואט / לג פרס', sets: 4, reps: '8-12', weight: '120 ק״ג', done: false },
-          { id: 'g3_2', name: 'רומני דדליפט (RDL)', sets: 3, reps: '8-10', weight: '70 ק״ג', done: false },
-          { id: 'g3_3', name: 'פשיטת / כפיפת רגליים במכונה', sets: 3, reps: '12-15', weight: '45 ק״ג', done: false },
-          { id: 'g3_4', name: 'כפיפות בטן / פלאנק', sets: 3, reps: '45 שנ׳', weight: 'גוף', done: false }
-        ]
-      },
-      {
-        day: 4,
-        name: 'יום 4 • כתפיים, טרפזים ואירובי',
-        focus: 'כתפיים שלושת הראשים + סיום קליל',
-        exercises: [
-          { id: 'g4_1', name: 'לחיצת כתפיים בישיבה', sets: 4, reps: '8-12', weight: '22 ק״ג', done: false },
-          { id: 'g4_2', name: 'הרחקת כתפיים לצדדים', sets: 4, reps: '12-15', weight: '12 ק״ג', done: false },
-          { id: 'g4_3', name: 'הרמת כתפיים (שראגס)', sets: 3, reps: '10-15', weight: '28 ק״ג', done: false },
-          { id: 'g4_4', name: 'הליכה מהירה / קרוס סיום', sets: 1, reps: '20 דק׳', weight: 'קצב בינוני', done: false }
-        ]
-      }
-    ],
-    history: []
-  };
-}
-
-function loadGym4uState() {
-  try {
-    const raw = localStorage.getItem(GYM4U_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.days) && parsed.days.length === 4) {
-        const today = new Date().toISOString().slice(0, 10);
-        if (parsed.creatineDate !== today) {
-          parsed.creatineDoneToday = false;
-          parsed.creatineDate = today;
-        }
-        return parsed;
-      }
-    }
-  } catch (_) {}
-  return loadGym4uDefault();
-}
-
-function saveGym4uState() {
-  try {
-    localStorage.setItem(GYM4U_STORAGE_KEY, JSON.stringify(S.gym4u));
-  } catch (_) {}
-  saveOfflineCache();
-  syncRoom({ gym4u: S.gym4u });
-}
-
 function loadGeneralJournal() {
   try {
     const raw = localStorage.getItem(JOURNAL_STORAGE_KEY);
@@ -2005,7 +1919,6 @@ function loadGeneralJournal() {
   } catch (_) {}
   return [];
 }
-
 function saveGeneralJournal() {
   try {
     localStorage.setItem(JOURNAL_STORAGE_KEY, JSON.stringify(S.generalJournal || []));
@@ -2013,7 +1926,6 @@ function saveGeneralJournal() {
   saveOfflineCache();
   syncRoom({ generalJournal: S.generalJournal || [] });
 }
-
 let journalFilter = 'all';
 let mediaRecorderRef = null;
 let audioChunksRef = [];
@@ -2046,87 +1958,6 @@ function addJournalEntry({ type = 'note', title = '', body = '', scheduledAt = '
   saveGeneralJournal();
   return true;
 }
-
-function renderGym4u() {
-  const g = S.gym4u || loadGym4uDefault();
-  S.gym4u = g;
-  const activeDay = g.days.find(d => d.day === g.selectedDay) || g.days[0];
-  const completedCount = activeDay.exercises.filter(e => e.done).length;
-  const pct = activeDay.exercises.length ? Math.round((completedCount / activeDay.exercises.length) * 100) : 0;
-
-  return `<div class="stack">
-    <div class="topbar">
-      <button type="button" class="lnk" data-tab="more">${svg('back', 18)} עוד</button>
-      <div style="font-weight:700">GYM4U • מכון כושר</div>
-      <button type="button" class="help-pill" data-help="gym4u">${svg('help', 15)} עזרה</button>
-    </div>
-
-    <div class="hero">
-      <div class="between">
-        <span class="pill-dark">GYM4U • תוכנית 4 ימים</span>
-        <span class="pill-silver">${completedCount}/${activeDay.exercises.length} תרגילים</span>
-      </div>
-      <div>
-        <div class="h1" style="font-size:26px">${esc(activeDay.name)}</div>
-        <div class="small" style="margin-top:4px">${esc(activeDay.focus)}</div>
-      </div>
-      <div class="bar"><i style="width:${pct}%"></i></div>
-      <div class="between" style="flex-wrap:wrap;gap:8px">
-        <button type="button" class="chip ${g.creatineDoneToday ? 'on' : ''}" id="gym-toggle-creatine">
-          ${g.creatineDoneToday ? '✓ קריאטין נלקח היום' : 'סימון קריאטין יומי'}
-        </button>
-        <div class="row" style="gap:6px">
-          <span class="small">מנוחה:</span>
-          ${[60, 90, 120].map(sec => `<button type="button" class="chip ${g.restSec === sec ? 'on' : ''}" data-gym-rest="${sec}" style="min-height:34px;padding:0 11px;font-size:13px">${sec} שנ׳</button>`).join('')}
-        </div>
-      </div>
-    </div>
-
-    <div class="day-tabs" role="tablist" aria-label="ימי אימון">
-      ${g.days.map(d => `<button type="button" class="day-tab ${d.day === activeDay.day ? 'on' : ''}" data-gym-day="${d.day}">
-        <div style="font-weight:700;font-size:15px">יום ${d.day}</div>
-        <div class="small" style="font-size:12px">${esc(d.name.split('•')[1]?.trim() || d.name)}</div>
-      </button>`).join('')}
-    </div>
-
-    <div class="equal-pair">
-      <button type="button" class="btn2" id="gym-reset-day">אפס סימוני היום</button>
-      <button type="button" class="btn" id="gym-add-ex-btn">${svg('plus', 17)} הוסף תרגיל</button>
-    </div>
-
-    <div class="stack-s">
-      ${activeDay.exercises.map((ex, idx) => `<article class="card stack-s" style="${ex.done ? 'background:var(--soft);border-color:var(--silver-strong)' : ''}">
-        <div class="between">
-          <div class="row" style="gap:10px;min-width:0;flex:1">
-            <button type="button" class="chip ${ex.done ? 'on' : ''}" data-gym-toggle-ex="${esc(ex.id)}" style="min-height:38px;padding:0 12px">
-              ${ex.done ? '✓ בוצע' : 'סמן'}
-            </button>
-            <div style="min-width:0;flex:1">
-              <div class="h2" style="font-size:17px;${ex.done ? 'text-decoration:line-through;opacity:.75' : ''}">${idx + 1}. ${esc(ex.name)}</div>
-              <div class="small" style="margin-top:3px">
-                <strong>${esc(ex.sets)} סטים</strong> • <strong>${esc(ex.reps)} חזרות</strong> • משקל: <strong>${esc(ex.weight)}</strong>
-              </div>
-            </div>
-          </div>
-          <button type="button" class="lnk" data-gym-edit-ex="${esc(ex.id)}">ערוך</button>
-        </div>
-      </article>`).join('')}
-    </div>
-
-    ${g.history && g.history.length ? `<div class="card stack-s">
-      <div class="h2">יומן אימונים אחרונים</div>
-      ${g.history.slice(0, 5).map(h => `<div class="log-item">
-        <div>
-          <div style="font-weight:700;font-size:14.5px">${esc(h.dayName)}</div>
-          <div class="small">${esc(fmtLogDateTime(h.at))} • ${esc(h.summary)}</div>
-        </div>
-      </div>`).join('')}
-    </div>` : `<button type="button" class="btn2" id="gym-log-workout">שמור סיום אימון ליומן האימונים</button>`}
-
-    ${g.history && g.history.length ? `<button type="button" class="btn2" id="gym-log-workout">שמור סיום אימון נוסף ליומן</button>` : ''}
-  </div>`;
-}
-
 function renderGeneralJournal() {
   const all = S.generalJournal || [];
   const list = journalFilter === 'all' ? all : all.filter(x => x.type === journalFilter);
@@ -2262,7 +2093,6 @@ const S = {
   scores: _cached?.scores || {},
   checkins: _cached?.checkins || {},
   statusLog: mergeStatusLogs(_cached?.statusLog, loadLocalStatusLog()),
-  gym4u: _cached?.gym4u || loadGym4uState(),
   generalJournal: Array.isArray(_cached?.generalJournal) && _cached.generalJournal.length ? _cached.generalJournal : loadGeneralJournal(),
   emergencyCard: _cached?.emergencyCard || null,
   geoEmerg: {
@@ -2326,7 +2156,6 @@ onValue(ROOM_REF, snap => {
   S.scores = d.scores || {};
   S.checkins = d.checkins || {};
   S.statusLog = mergeStatusLogs(normalizeArr(d.statusLog), S.statusLog);
-  if (d.gym4u && Array.isArray(d.gym4u.days)) { S.gym4u = d.gym4u; try { localStorage.setItem(GYM4U_STORAGE_KEY, JSON.stringify(S.gym4u)); } catch (_) {} }
   if (Array.isArray(d.generalJournal) && d.generalJournal.length) { S.generalJournal = d.generalJournal; try { localStorage.setItem(JOURNAL_STORAGE_KEY, JSON.stringify(S.generalJournal)); } catch (_) {} }
   S.tvGame = d.triviaGame || null;
   S.sos = d.sos || {};
@@ -3554,7 +3383,6 @@ function render() {
   else if (S.tab === 'map') html = renderMap();
   else if (S.tab === 'tickets') html = renderTickets();
   else if (S.tab === 'trivia') html = renderTrivia();
-  else if (S.tab === 'gym4u') html = renderGym4u();
   else if (S.tab === 'journal') html = renderGeneralJournal();
   else html = renderMore();
 
@@ -5420,13 +5248,7 @@ function renderMore() {
     </div>
 
     <div class="stack-s">
-      <button type="button" class="tab-link" data-tab="gym4u">
-        <div>
-          <div style="font-weight:700">GYM4U • מכון כושר ואימונים</div>
-          <div class="small">תוכנית 4 ימים, משקלים, מנוחה וקריאטין יומי</div>
-        </div>
-        ${svg('chev', 18)}
-      </button>
+      
       <button type="button" class="tab-link" data-tab="journal">
         <div>
           <div style="font-weight:700">יומן משימות כללי (${(S.generalJournal || []).length})</div>
@@ -5563,13 +5385,7 @@ const SCREEN_HELP_DATA = {
       { h: 'איך משחקים?', p: 'משחק תורות חי לכל המשתתפים — 35 שניות לכל שאלה, 10 נקודות לתשובה נכונה ואפשרות להשהיה.' }
     ]
   },
-  gym4u: {
-    title: 'עזרה והסבר • GYM4U מכון כושר',
-    items: [
-      { h: '4 ימי אימון מסודרים', p: 'עבור בין יום 1 ליום 4 בלשוניות הימים, סמן תרגילים שבוצעו, עדכן משקלים והוסף תרגילים חדשים.' },
-      { h: 'טיימר מנוחה וקריאטין', p: 'בחר זמן מנוחה (60/90/120 שניות) וסמן קריאטין יומי — הכול נשמר אוטומטית.' }
-    ]
-  },
+ 
   journal: {
     title: 'עזרה והסבר • יומן משימות כללי',
     items: [
@@ -5986,103 +5802,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (el.dataset.help) { showHelpSheet(el.dataset.help); return; }
-
-  if (el.dataset.gymDay) {
-    S.gym4u.selectedDay = Number(el.dataset.gymDay);
-    saveGym4uState();
-    draw();
-    return;
-  }
-  if (el.dataset.gymRest) {
-    S.gym4u.restSec = Number(el.dataset.gymRest);
-    saveGym4uState();
-    toast(`מנוחה בין סטים הוגדרה ל-${S.gym4u.restSec} שניות`);
-    draw();
-    return;
-  }
-  if (el.id === 'gym-toggle-creatine') {
-    S.gym4u.creatineDoneToday = !S.gym4u.creatineDoneToday;
-    S.gym4u.creatineDate = new Date().toISOString().slice(0, 10);
-    saveGym4uState();
-    toast(S.gym4u.creatineDoneToday ? 'קריאטין סומן להיום ✓' : 'סימון הקריאטין בוטל');
-    draw();
-    return;
-  }
-  if (el.id === 'gym-reset-day') {
-    const ad = S.gym4u.days.find(d => d.day === S.gym4u.selectedDay) || S.gym4u.days[0];
-    ad.exercises.forEach(x => { x.done = false; });
-    saveGym4uState();
-    toast('סימוני התרגילים ליום זה אופסו');
-    draw();
-    return;
-  }
-  if (el.dataset.gymToggleEx) {
-    const ad = S.gym4u.days.find(d => d.day === S.gym4u.selectedDay) || S.gym4u.days[0];
-    const ex = ad.exercises.find(x => x.id === el.dataset.gymToggleEx);
-    if (ex) {
-      ex.done = !ex.done;
-      saveGym4uState();
-      if (ex.done && S.gym4u.restSec > 0) {
-        toast(`בוצע! מנוחה מומלצת: ${S.gym4u.restSec} שניות`);
-      }
-      draw();
-    }
-    return;
-  }
-  if (el.id === 'gym-add-ex-btn' || el.dataset.gymEditEx) {
-    const ad = S.gym4u.days.find(d => d.day === S.gym4u.selectedDay) || S.gym4u.days[0];
-    const ex = el.dataset.gymEditEx ? ad.exercises.find(x => x.id === el.dataset.gymEditEx) : null;
-    openSheet(`
-      <div class="between"><h2>${ex ? 'עריכת תרגיל' : 'הוספת תרגיל ל-' + esc(ad.name)}</h2><button type="button" class="lnk" id="sh-close">${svg('x')}</button></div>
-      <label class="fld">שם התרגיל<input id="f-gym-name" value="${esc(ex?.name || '')}" placeholder="לדוגמה: לחיצת כתפיים / חתירה"></label>
-      <div class="row" style="gap:8px">
-        <label class="fld" style="flex:1">סטים<input type="number" id="f-gym-sets" value="${esc(ex?.sets || 3)}" min="1" max="10"></label>
-        <label class="fld" style="flex:1">חזרות / זמן<input id="f-gym-reps" value="${esc(ex?.reps || '8-12')}" placeholder="8-12"></label>
-      </div>
-      <label class="fld">משקל / התנגדות<input id="f-gym-weight" value="${esc(ex?.weight || '')}" placeholder="לדוגמה: 25 ק״ג או מכונה"></label>
-      <button type="button" class="btn" id="gym-save-ex-btn" data-edit-id="${esc(ex?.id || '')}">שמור תרגיל</button>
-      ${ex ? `<button type="button" class="btn2 danger" id="gym-del-ex-btn" data-del-id="${esc(ex.id)}">מחק תרגיל</button>` : ''}
-    `);
-    return;
-  }
-  if (el.id === 'gym-save-ex-btn') {
-    const ad = S.gym4u.days.find(d => d.day === S.gym4u.selectedDay) || S.gym4u.days[0];
-    const name = ($('#f-gym-name')?.value || '').trim();
-    if (!name) { toast('הזן שם תרגיל'); return; }
-    const sets = Number($('#f-gym-sets')?.value || 3) || 3;
-    const reps = ($('#f-gym-reps')?.value || '8-12').trim();
-    const weight = ($('#f-gym-weight')?.value || 'לפי תחושה').trim();
-    const editId = el.dataset.editId;
-    if (editId) {
-      const target = ad.exercises.find(x => x.id === editId);
-      if (target) { target.name = name; target.sets = sets; target.reps = reps; target.weight = weight; }
-    } else {
-      ad.exercises.push({ id: 'g_' + Date.now().toString(36), name, sets, reps, weight, done: false });
-    }
-    saveGym4uState();
-    closeSheet();
-    toast('התרגיל נשמר ב-GYM4U');
-    draw();
-    return;
-  }
-  if (el.id === 'gym-del-ex-btn') {
-    const ad = S.gym4u.days.find(d => d.day === S.gym4u.selectedDay) || S.gym4u.days[0];
-    ad.exercises = ad.exercises.filter(x => x.id !== el.dataset.delId);
-    saveGym4uState();
-    closeSheet();
-    toast('התרגיל נמחק');
-    draw();
-    return;
-  }
-  if (el.id === 'gym-log-workout') {
-    const ad = S.gym4u.days.find(d => d.day === S.gym4u.selectedDay) || S.gym4u.days[0];
-    const doneCnt = ad.exercises.filter(x => x.done).length;
-    S.gym4u.history = [{ dayName: ad.name, summary: `${doneCnt}/${ad.exercises.length} תרגילים הושלמו`, at: Date.now() }, ...(S.gym4u.history || [])];
-    saveGym4uState();
-    toast('האימון נשמר ביומן האימונים של GYM4U!');
-    draw();
-    return;
-  }
+   
   if (el.dataset.jnFilter) {
     journalFilter = el.dataset.jnFilter;
     draw();
